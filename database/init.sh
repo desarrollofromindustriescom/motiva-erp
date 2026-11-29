@@ -14,6 +14,15 @@ FILES=(
    "seeds/settings"
    "seeds/cash_balances"
    "seeds/cash_balance_cycles"
+
+   "migrations/users"
+   "migrations/settings"
+   "migrations/cash_balances"
+   "migrations/loans"
+   "migrations/loan_details"
+   "migrations/payments"
+   "migrations/payment_details"
+   "migrations/movements"
 )
 
 # Iterate each sql file name and check if
