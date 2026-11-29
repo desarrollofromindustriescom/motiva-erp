@@ -168,8 +168,9 @@ const MENU_GAP = 8;
                         @for (option of section.options; track option.id) {
                            <ng-container *fiAuthorized="option.allowed">
                               <button
-                                 class="group border-contrast text-contrast hover:bg-contrast focus:bg-contrast flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 transition-all hover:text-white focus:text-white max-xl:px-3 max-xl:py-2"
+                                 class="group border-contrast text-contrast enabled:hover:bg-contrast enabled:focus:bg-contrast flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 transition-all enabled:hover:text-white enabled:focus:text-white disabled:cursor-auto disabled:opacity-50 max-xl:px-3 max-xl:py-2"
                                  type="button"
+                                 [disabled]="isDisabled({ option: option.id })"
                                  (click)="handleSelect({ section: section.id, option: option.id })"
                               >
                                  <span class="flex items-center gap-3">
@@ -468,6 +469,10 @@ export class PrivateSectionsComponent {
    public handleSelect(params: { section: string; option: string }): void {
       this.$openId.set(null);
       this.$choose.emit(params);
+   }
+
+   public isDisabled({ option }: { option: string }): boolean {
+      return this._sidebar.isDisabled({ option });
    }
 
    /**

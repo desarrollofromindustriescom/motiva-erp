@@ -5,6 +5,8 @@ import { CashMovementsService } from '../../../../../../data/services/cash-movem
 import { DialogsService } from '../../../../../../data/services/dialogs.service';
 import { InvestmentsService } from '../../../../../../data/services/investments.service';
 import { InvestorBalanceService } from '../../../../../../data/services/investor-balance.service';
+import { SessionService } from '../../../../../../data/services/session.service';
+import { UserProfile } from '../../../../../../../interfaces/user';
 import { compactFolio } from '../../../../../../data/repository/cash-balance.repository';
 import { DIALOG_I18N_KEYS } from '../../../../../../data/repository/dialog.repository';
 import { INVESTMENTS_I18N_KEYS } from '../../../../../../data/repository/investments.repository';
@@ -26,16 +28,19 @@ import { InvestmentInfoComponent } from './investment-info.component';
          <div class="flex w-full flex-col gap-6">
             <fi-investment-info-component [investment]="investment" />
 
-            <div class="flex w-full justify-end">
-               <button
-                  class="bg-second hover:bg-second-light focus:bg-second-light flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-white transition-all sm:w-auto"
-                  type="button"
-                  (click)="handleMovements({ investment })"
-               >
-                  <i class="bx bx-menu-left text-xl"></i>
-                  {{ I18N.BUTTON_MOVEMENTS | translate }}
-               </button>
-            </div>
+            <!-- the investor doesn't see the movements of its investments -->
+            @if ($profile() !== 'investor') {
+               <div class="flex w-full justify-end">
+                  <button
+                     class="bg-second hover:bg-second-light focus:bg-second-light flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-white transition-all sm:w-auto"
+                     type="button"
+                     (click)="handleMovements({ investment })"
+                  >
+                     <i class="bx bx-menu-left text-xl"></i>
+                     {{ I18N.BUTTON_MOVEMENTS | translate }}
+                  </button>
+               </div>
+            }
          </div>
       }
    `,
@@ -45,8 +50,10 @@ export class InvestmentDetailDialogComponent {
    private readonly _balance: InvestorBalanceService = inject(InvestorBalanceService);
    private readonly _movements: CashMovementsService = inject(CashMovementsService);
    private readonly _dialogs: DialogsService = inject(DialogsService);
+   private readonly _session: SessionService = inject(SessionService);
 
    public readonly I18N = INVESTMENTS_I18N_KEYS;
+   public readonly $profile: Signal<UserProfile | undefined> = computed(() => this._session.session?.profile);
 
    public readonly $investment: Signal<Investment | null> = computed(() => this._investments.selected);
 

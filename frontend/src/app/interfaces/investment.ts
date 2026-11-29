@@ -1,6 +1,7 @@
 import { Status } from './status';
 
-export type InvestmentsRoutes = 'cycles' | 'investments' | 'cancellations' | 'myBalance';
+export type InvestmentsRoutes =
+   'cycles' | 'investments' | 'cancellations' | 'myBalance' | 'myInvestments' | 'myCancellations';
 
 export interface CashCycle {
    id: string;

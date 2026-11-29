@@ -43,6 +43,8 @@ export const API_ROUTES: Record<
    INVESTMENTS: '/users/',
    CANCELLATIONS: '/users/',
    MYBALANCE: '/investor/balance',
+   MYINVESTMENTS: '/investor/investments',
+   MYCANCELLATIONS: '/investor/cancellations',
    CYCLES: '/cash-balance/cycles',
    CHANGEPASSWORD: '/users/change-password',
    LOGOUT: '/users/logout',

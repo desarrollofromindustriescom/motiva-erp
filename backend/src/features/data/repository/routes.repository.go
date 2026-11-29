@@ -54,6 +54,8 @@ const (
 	RouteSettings                 string = "/api/settings"
 	RouteCashBalance              string = "/api/cash-balance"
 	RouteInvestorBalance          string = "/api/investor/balance"
+	RouteInvestorInvestments      string = "/api/investor/investments"
+	RouteInvestorCancellations    string = "/api/investor/cancellations"
 	RouteCashCycles               string = "/api/cash-balance/cycles"
 	RouteCashMovements            string = "/api/cash-balance/movements"
 	RouteCashDeposit              string = "/api/cash-balance/deposit"

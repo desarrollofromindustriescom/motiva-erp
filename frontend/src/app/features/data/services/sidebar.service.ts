@@ -18,7 +18,9 @@ import {
 } from '../repository/sidebar.repository';
 import { LOANS_I18N_KEYS } from '../repository/loans.repository';
 import { USERS_I18N_KEYS } from '../repository/users.repository';
+import { DASHBOARD_I18N_KEYS } from '../repository/dashboard.repository';
 import { NavigationService } from './navigation.service';
+import { SessionService } from './session.service';
 
 const LOANS_PROFILES = { superadmin: true, administrator: true, manager: true };
 
@@ -33,15 +35,33 @@ const numbers = (from: number, to: number): SidebarOption[] =>
 @Injectable({ providedIn: 'root' })
 export class SidebarService {
    private readonly _navigation: NavigationService = inject(NavigationService);
+   private readonly _session: SessionService = inject(SessionService);
    private readonly _selection: Subject<SidebarSelection> = new Subject();
 
    private readonly _filters: Subject<SidebarFiltersEvent> = new Subject();
    private readonly $values: WritableSignal<Record<string, SidebarFilterValues>> = signal({});
+   // options of the actions that can't be used right now (the page of the module decides it)
+   private readonly $disabled: WritableSignal<Record<string, boolean>> = signal({});
 
    public readonly selection$: Observable<SidebarSelection> = this._selection.asObservable();
    public readonly filters$: Observable<SidebarFiltersEvent> = this._filters.asObservable();
 
    public readonly sections: SidebarSections = {
+      [APPLICATION_MODULES.DASHBOARD]: [
+         {
+            id: SIDEBAR_SECTIONS.DASHBOARD_ACTIONS,
+            title: DASHBOARD_I18N_KEYS.ACTIONS_TITLE,
+            type: 'actions',
+            options: [
+               {
+                  id: SIDEBAR_OPTIONS.DASHBOARD_CANCELLATION,
+                  label: DASHBOARD_I18N_KEYS.ACTION_CANCELLATION,
+                  icon: 'bx-file-zip',
+                  allowed: { investor: true },
+               },
+            ],
+         },
+      ],
       [APPLICATION_MODULES.LOANS]: [
          {
             id: SIDEBAR_SECTIONS.LOANS_ACTIONS,
@@ -242,10 +262,24 @@ export class SidebarService {
    };
 
    /**
-    * Sections of a module
+    * Sections of a module. The actions without any option for the profile aren't shown
     */
    public sectionsOf({ module }: { module: ApplicationModule }): SidebarSection[] {
-      return this.sections[module] ?? [];
+      const profile = this._session.session?.profile;
+
+      return (this.sections[module] ?? []).filter(
+         (section: SidebarSection) =>
+            section.type !== 'actions' ||
+            section.options.some((item: SidebarOption) => !!profile && item.allowed[profile]),
+      );
+   }
+
+   public isDisabled({ option }: { option: string }): boolean {
+      return this.$disabled()[option] ?? false;
+   }
+
+   public setDisabled({ option, disabled }: { option: string; disabled: boolean }): void {
+      this.$disabled.update((current: Record<string, boolean>) => ({ ...current, [option]: disabled }));
    }
 
    /**

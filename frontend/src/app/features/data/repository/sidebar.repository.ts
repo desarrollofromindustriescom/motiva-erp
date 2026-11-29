@@ -3,6 +3,7 @@ export const SIDEBAR_SECTIONS = {
    USERS_FILTERS: 'users-filters',
    LOANS_ACTIONS: 'loans-actions',
    LOANS_FILTERS: 'loans-filters',
+   DASHBOARD_ACTIONS: 'dashboard-actions',
 };
 
 export const SIDEBAR_OPTIONS = {
@@ -14,6 +15,7 @@ export const SIDEBAR_OPTIONS = {
    LOANS_NEW_AGREEMENT: 'loans-new-agreement',
    LOANS_CALENDAR: 'loans-calendar',
    LOANS_EXCEL: 'loans-excel',
+   DASHBOARD_CANCELLATION: 'dashboard-cancellation',
 };
 
 export const SIDEBAR_FIELDS = {

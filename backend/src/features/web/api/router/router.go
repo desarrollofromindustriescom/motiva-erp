@@ -107,8 +107,9 @@ func Router() *http.ServeMux {
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodGet, repository.RouteMyLoanDepositTicket), middleware.Authorize(handlers.GetMyLoanDepositTicket, borrower))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodGet, repository.RouteMyLoanBreakdown), middleware.Authorize(handlers.GetMyLoanPaymentBreakdown, borrower))
 
-	// Panel of the investor: its own balance
+	// Panel of the investor: its own balance & active investments
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodGet, repository.RouteInvestorBalance), middleware.Authorize(handlers.GetMyBalance, repository.ProfileInvestor))
+	api.HandleFunc(fmt.Sprintf("%s %s", "QUERY", repository.RouteInvestorInvestments), middleware.Authorize(handlers.QueryMyInvestments, repository.ProfileInvestor))
 
 	root.Handle(repository.RouteMain, middleware.Pipeline(api, nil))
 
@@ -120,6 +121,11 @@ func Router() *http.ServeMux {
 	root.Handle(
 		fmt.Sprintf("%s %s", http.MethodPost, repository.RouteUserCancellations),
 		middleware.Pipeline(middleware.Authorize(handlers.CreateCancellation, usersProfiles...), streamConfig),
+	)
+
+	root.Handle(
+		fmt.Sprintf("%s %s", http.MethodPost, repository.RouteInvestorCancellations),
+		middleware.Pipeline(middleware.Authorize(handlers.CreateMyCancellation, repository.ProfileInvestor), streamConfig),
 	)
 
 	root.Handle(

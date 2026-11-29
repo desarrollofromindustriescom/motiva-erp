@@ -249,7 +249,32 @@ func GetInvestorBalance(ctx context.Context, id uuid.UUID, profiles []string) (*
 		return nil, err
 	}
 
+	if preview.Resolution, err = recentResolution(ctx, id); err != nil {
+		return nil, err
+	}
+
 	return preview, nil
+}
+
+/**
+ * Answer of the last cancellation request of an investor, only while it is
+ * recent (see CcResolutionVisible), nil otherwise
+ */
+func recentResolution(ctx context.Context, id uuid.UUID) (*controller.CancellationResolutionPreview, error) {
+	resolution := &controller.CancellationResolutionPreview{}
+	since := time.Now().Add(-repository.CcResolutionVisible)
+
+	err := database.GetPool().QueryRow(ctx, repository.CcQryRecentResolution, id, since).Scan(&resolution.Status, &resolution.ResponseDate)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return resolution, nil
 }
 
 /**

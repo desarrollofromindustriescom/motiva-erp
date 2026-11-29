@@ -48,19 +48,28 @@ func CreateCancellation(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
+	currentSession := request.Context().Value("session").(*models.Session)
+
+	createCancellation(response, request, id, visibleProfiles(currentSession.User))
+}
+
+/**
+ * Registers the cancellation request of an investor from the form of the request
+ */
+func createCancellation(response http.ResponseWriter, request *http.Request, id uuid.UUID, profiles []string) {
 	allowed := &models.FormDataContent{
 		Values: map[string]bool{"message": true, "investments": true},
 		Files:  map[string]bool{"document": true},
 	}
 
-	if err = validation.RequestDataValidation(response, request, allowed); err != nil {
+	if err := validation.RequestDataValidation(response, request, allowed); err != nil {
 		writeFormDataError(response, err)
 		return
 	}
 
 	form := request.MultipartForm
 
-	if err = validation.ValidatePDF(form, "document"); err != nil {
+	if err := validation.ValidatePDF(form, "document"); err != nil {
 		switch {
 		case errors.Is(err, repository.ValErrFileLength):
 			writeMissingFields(response, request, []string{"document"})
@@ -136,10 +145,7 @@ func CreateCancellation(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	ctx := request.Context()
-	currentSession := ctx.Value("session").(*models.Session)
-
-	balance, err := cashbalance.CreateCancellation(ctx, id, visibleProfiles(currentSession.User), message, investments, form.File["document"][0])
+	balance, err := cashbalance.CreateCancellation(request.Context(), id, profiles, message, investments, form.File["document"][0])
 
 	if err != nil {
 		switch {

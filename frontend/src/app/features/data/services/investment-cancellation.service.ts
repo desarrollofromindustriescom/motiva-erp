@@ -17,12 +17,15 @@ import {
 import { environment } from '../../../../environments/environment.development';
 import { DialogsService } from './dialogs.service';
 import { InvestorBalanceService } from './investor-balance.service';
+import { InvestorPanelService } from './investor-panel.service';
 import { SessionService } from './session.service';
 
 /**
  * Cancellation request of investments before their term: the pdf of the request,
  * the active investments it applies to & the reasons. It's sent as form data and
  * the investor can only have one pending request at a time (the balance says so).
+ * It's made for the investor of the balance dialog (`start`) or by the investor
+ * itself from its panel (`startOwn`).
  */
 @Injectable({ providedIn: 'root' })
 export class InvestmentCancellationService {
@@ -30,11 +33,20 @@ export class InvestmentCancellationService {
    private readonly _session: SessionService = inject(SessionService);
    private readonly _dialogs: DialogsService = inject(DialogsService);
    private readonly _balance: InvestorBalanceService = inject(InvestorBalanceService);
+   private readonly _panel: InvestorPanelService = inject(InvestorPanelService);
 
-   private readonly routes: Record<'investments' | 'cancellations', EndpointData> = {
+   private readonly routes: Record<
+      'investments' | 'cancellations' | 'myInvestments' | 'myCancellations',
+      EndpointData
+   > = {
       investments: { route: API_ROUTES.INVESTMENTS, method: HTTP_METHODS.QUERY },
       cancellations: { route: API_ROUTES.CANCELLATIONS, method: HTTP_METHODS.POST },
+      myInvestments: { route: API_ROUTES.MYINVESTMENTS, method: HTTP_METHODS.QUERY },
+      myCancellations: { route: API_ROUTES.MYCANCELLATIONS, method: HTTP_METHODS.POST },
    };
+
+   // the investor is making its own request
+   private readonly $own: WritableSignal<boolean> = signal(false);
 
    private readonly $active: WritableSignal<boolean> = signal(false);
    private readonly $version: WritableSignal<number> = signal(0);
@@ -47,17 +59,18 @@ export class InvestmentCancellationService {
    // every active investment of the investor (only those can be cancelled)
    private readonly $investments: HttpResourceRef<InvestmentsPage | undefined> = httpResource<InvestmentsPage>(
       (): HttpResourceRequest | undefined => {
+         const own: boolean = this.$own();
          const id: string | null = this._balance.id;
 
-         if (!this.$active() || !id || !this._session.token) return undefined;
+         if (!this.$active() || (!own && !id) || !this._session.token) return undefined;
 
          this.$version();
 
-         const { route, method } = this.routes.investments;
+         const { route, method } = own ? this.routes.myInvestments : this.routes.investments;
          const context: HttpContext = new HttpContext().set(API_CONTEXT.IGNORE_SUCCESS, true);
 
          return {
-            url: `${environment.apiUrl}${route}${id}/investments`,
+            url: own ? `${environment.apiUrl}${route}` : `${environment.apiUrl}${route}${id}/investments`,
             method,
             body: { page: 1, size: 100, status: 'active' },
             context,
@@ -124,6 +137,18 @@ export class InvestmentCancellationService {
     * Prepares an empty form for the investor shown in the balance dialog
     */
    public start(): void {
+      this.reset({ own: false });
+   }
+
+   /**
+    * Prepares an empty form for the request of the investor that is logged in
+    */
+   public startOwn(): void {
+      this.reset({ own: true });
+   }
+
+   private reset({ own }: { own: boolean }): void {
+      this.$own.set(own);
       this.$form().reset({ investments: [], message: '' });
       this.$file.set(null);
       this.$fileError.set(null);
@@ -162,10 +187,11 @@ export class InvestmentCancellationService {
     * pending cancellation), so it's stored & the user goes back to the balance dialog.
     */
    public send(): void {
+      const own: boolean = this.$own();
       const id: string | null = this._balance.id;
       const file: File | null = this.$file();
 
-      if (!id) return;
+      if (!own && !id) return;
 
       if (!file && !this.$fileError()) this.$fileError.set(INVESTMENTS_I18N_KEYS.CANCEL_FILE_REQUIRED);
 
@@ -178,7 +204,8 @@ export class InvestmentCancellationService {
             return;
          }
 
-         const { route, method } = this.routes.cancellations;
+         const { route, method } = own ? this.routes.myCancellations : this.routes.cancellations;
+         const url: string = own ? `${environment.apiUrl}${route}` : `${environment.apiUrl}${route}${id}/cancellations`;
          const value: FieldsCancellation = this.$form().value();
          const body: FormData = new FormData();
 
@@ -192,12 +219,12 @@ export class InvestmentCancellationService {
 
          try {
             const balance: InvestorBalance = await firstValueFrom(
-               this._http.request<InvestorBalance>(method, `${environment.apiUrl}${route}${id}/cancellations`, {
-                  body,
-               }),
+               this._http.request<InvestorBalance>(method, url, { body }),
             );
 
-            this._balance.update({ balance });
+            if (own) this._panel.update({ balance });
+            else this._balance.update({ balance });
+
             this.$file.set(null);
             this.$sending.set(false);
             this._dialogs.loading = false;

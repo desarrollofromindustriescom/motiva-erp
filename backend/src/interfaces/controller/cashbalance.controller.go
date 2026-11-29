@@ -62,6 +62,14 @@ type InvestorBalancePreview struct {
 	// a cancellation request can be made with at least 1 active investment & none pending
 	ActiveInvestments   int  `json:"active_investments"`
 	PendingCancellation bool `json:"pending_cancellation"`
+	// answer of a cancellation request given in the last 24 hours, null without one
+	Resolution *CancellationResolutionPreview `json:"resolution"`
+}
+
+type CancellationResolutionPreview struct {
+	// aproved or rejected
+	Status       string    `json:"status"`
+	ResponseDate time.Time `json:"response_date"`
 }
 
 type NewInvestmentPayload struct {

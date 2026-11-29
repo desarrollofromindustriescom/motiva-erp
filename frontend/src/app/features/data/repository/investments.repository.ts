@@ -1,4 +1,5 @@
 export const INVESTMENTS_PAGE_SIZE: number = 3;
+export const INVESTOR_PANEL_PAGE_SIZE: number = 5;
 
 // same limits the backend validates
 export const CANCELLATION_MESSAGE_MAX: number = 1000;

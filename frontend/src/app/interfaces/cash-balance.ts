@@ -20,6 +20,13 @@ export interface InvestorBalance {
    // a cancellation request needs at least 1 active investment & none pending
    active_investments: number;
    pending_cancellation: boolean;
+   // answer of a cancellation request given in the last 24 hours
+   resolution: CancellationResolution | null;
+}
+
+export interface CancellationResolution {
+   status: 'aproved' | 'rejected';
+   response_date: string;
 }
 
 export interface CashBalanceLoader {

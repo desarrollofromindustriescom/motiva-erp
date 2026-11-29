@@ -2,6 +2,7 @@ package repository
 
 import (
 	"errors"
+	"time"
 
 	"motiva-erp/backend/src/interfaces/models"
 )
@@ -11,6 +12,9 @@ const (
 	CcMaxInvestments    int    = 100
 	CcDocumentsDir      string = "cancellations"
 	CcDefaultUploadsDir string = "uploads"
+
+	// how long the investor sees the answer of its last request on its panel
+	CcResolutionVisible time.Duration = 24 * time.Hour
 
 	CcI18nKeyPending              models.I18nKey = "CANCELLATION_PENDING"
 	CcI18nKeyInvestmentsInvalid   models.I18nKey = "CANCELLATION_INVESTMENTS_INVALID"
@@ -61,6 +65,28 @@ const (
 					cash_balances.user_id = $2
 			)
 		FOR UPDATE OF cancel_request
+	`
+	// latest request of the investor answered after a moment
+	CcQryRecentResolution string = `--sql
+		SELECT
+			status.slug,
+			cancel_request.response_date
+		FROM cancel_request
+		INNER JOIN status ON cancel_request.status_id = status.id
+		WHERE
+			status.slug IN ('aproved', 'rejected') AND
+			cancel_request.response_date > $2 AND
+			EXISTS (
+				SELECT 1
+				FROM cancel_request_details
+				INNER JOIN cash_balance_details ON cancel_request_details.cash_balance_detail_id = cash_balance_details.id
+				INNER JOIN cash_balances ON cash_balance_details.cash_balance_id = cash_balances.id
+				WHERE
+					cancel_request_details.cancel_request_id = cancel_request.id AND
+					cash_balances.user_id = $1
+			)
+		ORDER BY cancel_request.response_date DESC
+		LIMIT 1
 	`
 	// request of the investor in any status (its document can always be read)
 	CcQryDocumentOfOwner string = `--sql
