@@ -1,0 +1,47 @@
+---
+import Logo from '@icons/logo.svg';
+
+interface Props {
+   sections: readonly { id: string; label: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<header
+   class="group text-second sticky top-0 z-40 flex flex-col items-center gap-2 bg-white/80 pt-2 backdrop-blur-xl transition-all duration-300 data-scrolled:gap-[0.4rem] data-scrolled:pt-[0.4rem] motion-reduce:transition-none"
+   data-header
+>
+   <a
+      href="/"
+      aria-label="Motiva Crédito, inicio"
+   >
+      <Logo
+         class="h-15 w-auto transition-all duration-300 group-data-scrolled:h-12 motion-reduce:transition-none lg:h-18 lg:group-data-scrolled:h-[3.6rem]"
+         width={undefined}
+         height={undefined}
+         aria-hidden="true"
+      />
+   </a>
+   <nav
+      aria-label="Secciones"
+      class="bg-second/90 w-full px-4 py-3 text-white"
+   >
+      <ul class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-medium sm:gap-x-10 sm:text-base">
+         {sections.map(({ id, label }) => (
+            <li>
+               <a
+                  href={`#${id}`}
+                  class="hover:text-main transition-colors"
+               >
+                  {label}
+               </a>
+            </li>
+         ))}
+      </ul>
+   </nav>
+</header>
+
+<script>
+   import '@scripts/header';
+</script>

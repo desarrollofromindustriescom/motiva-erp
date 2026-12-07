@@ -1,8 +1,56 @@
 ---
+import { getImage } from 'astro:assets';
+
+import Carousel from '@components/Carousel.astro';
+import Contact from '@components/Contact.astro';
+import Footer from '@components/Footer.astro';
+import Header from '@components/Header.astro';
+import ScrollTopButton from '@components/ScrollTopButton.astro';
+import Section from '@components/Section.astro';
+import Testimonials from '@components/Testimonials.astro';
 import Layout from '@layouts/Layout.astro';
+import picture from '@pictures/c1fade62-4e77-4bd7-bbfe-711b37566f4d.jpg';
+
+const sections = [
+   { id: 'opiniones', label: 'Opiniones' },
+   { id: 'cotizador', label: 'Cotizador' },
+   { id: 'contacto', label: 'Contacto' },
+] as const;
+
+// the same picture on every slide until there are more
+const alt = 'Calculadora y billetes sobre reportes financieros';
+const slides = Array.from({ length: 3 }, () => ({ image: picture, alt }));
+
+// placeholders: replace them with real opinions before publishing
+const testimonials = Array.from({ length: 3 }, () => ({
+   name: 'Nombre del cliente',
+   photo: picture,
+   message: 'Aquí irá la opinión de un cliente sobre su experiencia con Motiva Crédito.',
+}));
+
+const shareImage = await getImage({ src: picture, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 ---
 
 <Layout
    title="Motiva Crédito"
    description="Motiva Crédito, soluciones de crédito e inversión."
-/>
+   image={shareImage.src}
+>
+   <Header sections={sections} />
+   <main>
+      <Carousel slides={slides} />
+      {sections.map(({ id, label }, index) => (
+         <Section
+            id={id}
+            title={label}
+            shaded={index % 2 === 0}
+         >
+            {id === 'opiniones' && <Testimonials testimonials={testimonials} />}
+            {id === 'contacto' && <Contact />}
+            {id === 'cotizador' && <div class="h-[30svh]" />}
+         </Section>
+      ))}
+   </main>
+   <Footer />
+   <ScrollTopButton />
+</Layout>

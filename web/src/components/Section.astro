@@ -1,0 +1,18 @@
+---
+interface Props {
+   id: string;
+   title: string;
+   /** Gray background: the sections alternate it with white to separate themselves without borders */
+   shaded?: boolean;
+}
+
+const { id, title, shaded = false } = Astro.props;
+---
+
+<section
+   id={id}
+   class:list={['scroll-mt-30 py-12 lg:scroll-mt-34 lg:py-20', shaded && 'bg-surface']}
+>
+   <h2 class="text-second px-6 text-center text-4xl font-bold tracking-tight text-balance lg:text-5xl">{title}</h2>
+   <slot />
+</section>

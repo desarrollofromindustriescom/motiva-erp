@@ -1,0 +1,51 @@
+---
+// the same data as the login page of the system (frontend: contact.repository.ts)
+const PHONE = '7717002230';
+const EMAIL = 'grupomotivamj@gmail.com';
+
+const cards = [
+   {
+      label: 'Teléfono',
+      value: PHONE.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'),
+      href: `tel:${PHONE}`,
+      action: 'Llamar',
+      icon: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2',
+   },
+   {
+      label: 'Correo',
+      value: EMAIL,
+      href: `mailto:${EMAIL}`,
+      action: 'Enviar correo',
+      icon: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m-2 2.5 9 6 9-6',
+   },
+];
+---
+
+<ul class="mx-auto mt-8 grid max-w-3xl gap-4 px-6 sm:grid-cols-2 lg:mt-12 lg:gap-6">
+   {cards.map(({ label, value, href, action, icon }) => (
+      <li>
+         <a
+            href={href}
+            class="group bg-white flex h-full flex-col items-center gap-2 rounded-[1.75rem] px-6 py-10 text-center transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
+         >
+            <svg
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.5"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               class="text-main mb-2 size-12"
+               aria-hidden="true"
+            >
+               <path d={icon} />
+            </svg>
+            <h3 class="text-second text-2xl font-bold tracking-tight">{label}</h3>
+            <p class="text-second/70 max-w-full break-all">{value}</p>
+            <span class="text-contrast mt-2 font-medium group-hover:underline">
+               {action} <span aria-hidden="true">›</span>
+            </span>
+         </a>
+      </li>
+   ))}
+</ul>
