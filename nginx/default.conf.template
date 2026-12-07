@@ -17,9 +17,33 @@ server {
 # Production HTTP -> HTTPS
 server {
     listen 80;
-    server_name app.motivacredito.com api.motivacredito.com;
+    server_name motivacredito.com www.motivacredito.com app.motivacredito.com api.motivacredito.com;
 
     return 301 https://$host$request_uri;
+}
+
+# Production website
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name motivacredito.com;
+
+    ssl_certificate     /etc/ssl/cloudflare/origin.pem;
+    ssl_certificate_key /etc/ssl/cloudflare/origin.key;
+
+    include /etc/nginx/snippets/web.conf;
+}
+
+# The website has a single address: www -> root domain
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.motivacredito.com;
+
+    ssl_certificate     /etc/ssl/cloudflare/origin.pem;
+    ssl_certificate_key /etc/ssl/cloudflare/origin.key;
+
+    return 301 https://motivacredito.com$request_uri;
 }
 
 # Production frontend
@@ -47,6 +71,13 @@ server {
 }
 
 # Local development (plain HTTP, no redirect)
+server {
+    listen 80;
+    server_name web.localhost;
+
+    include /etc/nginx/snippets/web.conf;
+}
+
 server {
     listen 80;
     server_name app.localhost;
