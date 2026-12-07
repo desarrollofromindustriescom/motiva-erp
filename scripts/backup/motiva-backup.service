@@ -1,0 +1,11 @@
+# Template: install.sh fills the user & the folder of the project
+[Unit]
+Description=Backup of the Motiva database
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+ExecStart="__SCRIPTS_DIR__/backup.sh"
