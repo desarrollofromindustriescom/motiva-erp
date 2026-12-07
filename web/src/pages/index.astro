@@ -1,27 +1,8 @@
 ---
-import { Font } from 'astro:assets';
-
-import '@styles/global.css';
+import Layout from '@layouts/Layout.astro';
 ---
 
-<html lang="es">
-   <head>
-      <Font cssVariable="--custom-font-inter" />
-      <meta charset="utf-8" />
-      <link
-         rel="icon"
-         type="image/svg+xml"
-         href="/favicon.svg"
-      />
-      <meta
-         name="viewport"
-         content="width=device-width, initial-scale=1.0"
-      />
-      <meta
-         name="generator"
-         content={Astro.generator}
-      />
-      <title>Motiva Crédito</title>
-   </head>
-   <body></body>
-</html>
+<Layout
+   title="Motiva Crédito"
+   description="Motiva Crédito, soluciones de crédito e inversión."
+/>

@@ -1,0 +1,97 @@
+---
+import { Font } from 'astro:assets';
+
+import '@styles/global.css';
+
+interface Props {
+   title: string;
+   description: string;
+   /** Path or URL of the picture shown when the page is shared */
+   image?: string;
+   /** Keeps the page out of the search engines */
+   noindex?: boolean;
+}
+
+const { title, description, image, noindex = false } = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = image ? new URL(image, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang="es">
+   <head>
+      <meta charset="utf-8" />
+      <meta
+         name="viewport"
+         content="width=device-width, initial-scale=1.0"
+      />
+      <meta
+         name="generator"
+         content={Astro.generator}
+      />
+      <title>{title}</title>
+      <meta
+         name="description"
+         content={description}
+      />
+      {noindex && (
+         <meta
+            name="robots"
+            content="noindex"
+         />
+      )}
+      <link
+         rel="canonical"
+         href={canonicalUrl}
+      />
+      <link
+         rel="sitemap"
+         href="/sitemap-index.xml"
+      />
+      <link
+         rel="icon"
+         type="image/svg+xml"
+         href="/favicon.svg"
+      />
+      <Font cssVariable="--custom-font-inter" />
+
+      <meta
+         property="og:type"
+         content="website"
+      />
+      <meta
+         property="og:site_name"
+         content="Motiva Crédito"
+      />
+      <meta
+         property="og:locale"
+         content="es_MX"
+      />
+      <meta
+         property="og:title"
+         content={title}
+      />
+      <meta
+         property="og:description"
+         content={description}
+      />
+      <meta
+         property="og:url"
+         content={canonicalUrl}
+      />
+      {imageUrl && (
+         <meta
+            property="og:image"
+            content={imageUrl}
+         />
+      )}
+      <meta
+         name="twitter:card"
+         content={imageUrl ? 'summary_large_image' : 'summary'}
+      />
+   </head>
+   <body>
+      <slot />
+   </body>
+</html>
