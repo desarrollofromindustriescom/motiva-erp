@@ -42,6 +42,13 @@ if [[ -z "$account" || -z "$key" || -z "$secret" || -z "$bucket" ]]; then
    exit 1
 fi
 
+# it is part of the address, which rclone writes in its errors: anything else put there (a token
+# for example) would end up in the logs
+if [[ -z "${R2_ENDPOINT:-}" && ! "$account" =~ ^[0-9a-f]{32}$ ]]; then
+   echo "R2_ACCOUNT_ID must be the account ID (32 letters & numbers), not a token or a URL" >&2
+   exit 1
+fi
+
 if [[ "${1:-}" == "check" ]]; then
    echo "$bucket"
    exit 0
