@@ -21,3 +21,5 @@ backend/uploads/
 
 # Data updates executed by hand on the database: the folder is kept, its scripts are not
 database/updates/**/*.sql
+
+**/.astro/

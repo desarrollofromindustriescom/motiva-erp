@@ -1,0 +1,15 @@
+{
+   "extends": "astro/tsconfigs/strict",
+   "include": [".astro/types.d.ts", "**/*"],
+   "exclude": ["dist"],
+   "compilerOptions": {
+      "paths": {
+         "@icons/*": ["./src/assets/icons/*"],
+         "@pictures/*": ["./src/assets/pictures/*"],
+         "@styles/*": ["./src/styles/*"],
+         "@scripts/*": ["./src/scripts/*"],
+         "@components/*": ["./src/components/*"]
+      },
+      "plugins": [{ "name": "@astrojs/ts-plugin" }]
+   }
+}

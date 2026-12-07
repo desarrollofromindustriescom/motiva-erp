@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+@theme {
+   --color-main: #f27732;
+   --color-second: #0e2953;
+   --color-second-light: #1a417e;
+   --color-contrast: #319fa1;
+}
+
+@theme inline {
+   --font-sans: var(--custom-font-inter), sans-serif;
+}
