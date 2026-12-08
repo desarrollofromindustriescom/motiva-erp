@@ -12,17 +12,26 @@ const { sections } = Astro.props;
    class="group text-second sticky top-0 z-40 flex flex-col items-center gap-2 bg-white/80 pt-2 backdrop-blur-xl transition-all duration-300 data-scrolled:gap-[0.4rem] data-scrolled:pt-[0.4rem] motion-reduce:transition-none"
    data-header
 >
-   <a
-      href="/"
-      aria-label="Motiva Crédito, inicio"
-   >
-      <Logo
-         class="h-15 w-auto transition-all duration-300 group-data-scrolled:h-12 motion-reduce:transition-none lg:h-18 lg:group-data-scrolled:h-[3.6rem]"
-         width={undefined}
-         height={undefined}
-         aria-hidden="true"
-      />
-   </a>
+   {/* mobile & tablet: logo on the left & button on the right, desktop: the logo stays in the center */}
+   <div class="relative flex w-full items-center justify-between gap-4 px-4 lg:justify-center lg:px-10">
+      <a
+         href="/"
+         aria-label="Motiva Crédito, inicio"
+      >
+         <Logo
+            class="h-15 w-auto transition-all duration-300 group-data-scrolled:h-12 motion-reduce:transition-none lg:h-18 lg:group-data-scrolled:h-[3.6rem]"
+            width={undefined}
+            height={undefined}
+            aria-hidden="true"
+         />
+      </a>
+      <a
+         href="https://app.motivacredito.com"
+         class="bg-second hover:bg-second-light rounded-full px-5 py-2 text-sm font-bold whitespace-nowrap text-white transition-colors sm:text-base lg:absolute lg:right-10"
+      >
+         Iniciar sesión
+      </a>
+   </div>
    <nav
       aria-label="Secciones"
       class="bg-second/90 w-full px-4 py-3 text-white"
