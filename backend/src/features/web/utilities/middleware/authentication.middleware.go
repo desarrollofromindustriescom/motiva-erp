@@ -10,7 +10,9 @@ import (
 )
 
 var authorizedRoutes map[string]string = map[string]string{
-	repository.RouteLogin: http.MethodPost,
+	repository.RouteLogin:        http.MethodPost,
+	repository.RouteQuotation:    "QUERY",
+	repository.RouteLoanRequests: http.MethodPost,
 }
 
 func authenticationMiddleware(handler http.Handler) http.Handler {

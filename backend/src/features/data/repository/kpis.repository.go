@@ -46,7 +46,9 @@ const (
 				SELECT COALESCE(SUM(loans.amount), 0)
 				FROM loans
 				INNER JOIN status ON loans.status_id = status.id
-				WHERE status.slug IN ('active', 'finished', 'cancelled')
+				WHERE
+					status.slug IN ('active', 'finished') OR
+					(status.slug = 'cancelled' AND EXISTS (SELECT 1 FROM agreement_details WHERE agreement_details.loan_id = loans.id))
 			)::bigint,
 			(
 				SELECT COALESCE(SUM(owed.debt), 0)
@@ -102,7 +104,10 @@ const (
 		FROM loans
 		INNER JOIN status ON loans.status_id = status.id
 		WHERE
-			status.slug IN ('active', 'finished', 'cancelled') AND
+			(
+				status.slug IN ('active', 'finished') OR
+				(status.slug = 'cancelled' AND EXISTS (SELECT 1 FROM agreement_details WHERE agreement_details.loan_id = loans.id))
+			) AND
 			loans.resolution_date IS NOT NULL
 		GROUP BY 1
 		ORDER BY 1

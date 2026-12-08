@@ -7,6 +7,7 @@ import { FormSchema, SignalForm } from '../../../interfaces/alias';
 import {
    FieldsLoan,
    Loan,
+   LoanApplicant,
    LoanDetail,
    LoanFundChoice,
    LoanFunds,
@@ -61,6 +62,8 @@ export class LoanCreationService {
    // pending loan that is being continued, none when the loan is new
    private readonly $editId: WritableSignal<string | null> = signal(null);
    private readonly $saving: WritableSignal<boolean> = signal(false);
+   // who asked for the loan on the website, only on requested loans
+   private readonly $applicant: WritableSignal<LoanApplicant | null> = signal(null);
    private readonly $model: WritableSignal<FieldsLoan> = signal({ ...EMPTY_MODEL });
 
    // borrowers of the selector: the first ones or the ones that match the search
@@ -157,6 +160,10 @@ export class LoanCreationService {
       return this.$form;
    }
 
+   public get applicant(): LoanApplicant | null {
+      return this.$applicant();
+   }
+
    public get saving(): boolean {
       return this.$saving();
    }
@@ -229,6 +236,7 @@ export class LoanCreationService {
     */
    public start(): void {
       this.$editId.set(null);
+      this.$applicant.set(null);
       clearTimeout(this.searchTimer);
       this.searchVersion++;
       this.$form().reset({ ...EMPTY_MODEL });
@@ -241,7 +249,7 @@ export class LoanCreationService {
    }
 
    /**
-    * Continues a pending loan: the form starts with its data (all of it can change) & the
+    * Continues a pending or requested loan: the form starts with its data (all of it can change) & the
     * money isn't chosen yet. Returns false when the loan couldn't be read.
     */
    public async startEdit({ id }: { id: string }): Promise<boolean> {
@@ -257,6 +265,7 @@ export class LoanCreationService {
 
          this.start();
          this.$editId.set(id);
+         this.$applicant.set(loan.status.slug === 'requested' ? loan.borrower : null);
          this.$form().reset({
             borrower_id: loan.borrower.id,
             amount: loan.amount,
@@ -420,9 +429,13 @@ export class LoanCreationService {
          if (approve && !this.$fundsValid()) return;
 
          try {
-            await this._dialogs.confirmation({
-               message: approve ? DIALOG_I18N_KEYS.CONFIRM_APPROVE_LOAN : DIALOG_I18N_KEYS.CONFIRM_SAVE_LOAN,
-            });
+            const applicant: LoanApplicant | null = this.$applicant();
+            let message: string = approve ? DIALOG_I18N_KEYS.CONFIRM_APPROVE_LOAN : DIALOG_I18N_KEYS.CONFIRM_SAVE_LOAN;
+
+            // approving a requested loan also registers who asked for it
+            if (approve && applicant) message = DIALOG_I18N_KEYS.CONFIRM_APPROVE_REQUESTED_LOAN;
+
+            await this._dialogs.confirmation({ message, params: { name: applicant?.fullname ?? '' } });
          } catch {
             return;
          }

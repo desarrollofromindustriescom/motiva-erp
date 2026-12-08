@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math"
 	"mime/multipart"
+	"motiva-erp/backend/src/features/web/utilities/i18n"
 	"net/http"
 	"os"
 	"strconv"
@@ -73,6 +74,8 @@ func writeLoanResult[T any](response http.ResponseWriter, request *http.Request,
 			writeBadRequest(response, request, repository.LnI18nKeyTicketExists)
 		case errors.Is(err, repository.LnErrTicketStatus):
 			writeBadRequest(response, request, repository.LnI18nKeyTicketStatus)
+		case errors.Is(err, repository.LnErrNotCancellable):
+			writeBadRequest(response, request, repository.LnI18nKeyNotCancellable)
 		case errors.Is(err, repository.LnErrNotPending):
 			writeBadRequest(response, request, repository.LnI18nKeyNotPending)
 		default:
@@ -731,4 +734,65 @@ func AcceptLoanDeposit(response http.ResponseWriter, request *http.Request) {
 
 func RejectLoanDeposit(response http.ResponseWriter, request *http.Request) {
 	answerDeposit(response, request, false)
+}
+
+/**
+ * Public quotation of the website, it doesn't need a session
+ */
+func QueryQuotation(response http.ResponseWriter, request *http.Request) {
+	payload, ok := readPayload[controller.QuotationPayload](response, request)
+
+	if !ok {
+		return
+	}
+
+	quotation, err := loans.GetQuotation(request.Context(), payload.Amount, payload.Type, payload.NoPayments)
+
+	writeLoanResult(response, request, "handlers.QueryQuotation.GetQuotation", http.StatusOK, quotation, err)
+}
+
+/**
+ * Cancels an approved loan that wasn't handed over, its money goes back
+ */
+func CancelLoan(response http.ResponseWriter, request *http.Request) {
+	id, err := uuid.Parse(request.PathValue("id"))
+
+	if err != nil {
+		http.Error(response, repository.HttpBadRequest, http.StatusBadRequest)
+		return
+	}
+
+	currentSession := request.Context().Value("session").(*models.Session)
+	err = loans.Cancel(request.Context(), currentSession.User, id)
+
+	writeLoanResult(response, request, "handlers.CancelLoan.Cancel", http.StatusOK, &struct{}{}, err)
+}
+
+/**
+ * Public loan request of the website. Who already is a user (same CURP & name) is told apart with a
+ * conflict, so the website asks it to contact an administrator.
+ */
+func CreateLoanRequest(response http.ResponseWriter, request *http.Request) {
+	payload, ok := readPayload[controller.LoanRequestPayload](response, request)
+
+	if !ok {
+		return
+	}
+
+	err := loans.Request(request.Context(), payload)
+
+	if errors.Is(err, repository.UsrErrAlreadyRegistered) {
+		preview := &controller.EpPreview[struct{}]{
+			Error: &controller.EpError{
+				Message: i18n.Translate(request.Header.Get(repository.HeadAcceptLanguage), repository.LnI18nKeyRequestExists, nil),
+			},
+		}
+
+		response.Header().Set(repository.HeadContentType, repository.ValMimeJson)
+		response.WriteHeader(http.StatusConflict)
+		json.NewEncoder(response).Encode(preview)
+		return
+	}
+
+	writeLoanResult(response, request, "handlers.CreateLoanRequest.Request", http.StatusCreated, &struct{}{}, err)
 }

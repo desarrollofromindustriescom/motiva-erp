@@ -156,6 +156,7 @@ export class LoansTableComponent {
       { id: 'payments', tooltip: LOANS_I18N_KEYS.TOOLTIP_PAYMENTS },
       { id: 'edit', tooltip: LOANS_I18N_KEYS.TOOLTIP_EDIT },
       { id: 'pay', tooltip: LOANS_I18N_KEYS.TOOLTIP_PAY },
+      { id: 'cancel', tooltip: LOANS_I18N_KEYS.TOOLTIP_CANCEL },
    ];
 
    public $details: OutputEmitterRef<LoanRow> = output({ alias: 'details' });
@@ -163,6 +164,7 @@ export class LoansTableComponent {
    public $ticket: OutputEmitterRef<LoanRow> = output({ alias: 'ticket' });
    public $payments: OutputEmitterRef<LoanRow> = output({ alias: 'payments' });
    public $pay: OutputEmitterRef<LoanRow> = output({ alias: 'pay' });
+   public $cancel: OutputEmitterRef<LoanRow> = output({ alias: 'cancel' });
 
    public readonly $loans: Signal<LoanRow[]> = computed(() => this._list.loans);
    public readonly $total: Signal<number> = computed(() => this._list.total);
@@ -175,12 +177,16 @@ export class LoansTableComponent {
    }
 
    public enabled({ action, loan }: { action: RowAction; loan: LoanRow }): boolean {
-      if (action.id === 'edit') return loan.status.slug === 'pending';
+      if (action.id === 'edit') return ['pending', 'requested'].includes(loan.status.slug);
+
+      if (action.id === 'cancel') return loan.cancellable;
 
       // how it was handed over is registered once, & only for a loan that was approved
       if (action.id === 'ticket') {
          return (
-            loan.kind === 'loan' && !loan.payment && !['pending', 'rejected', 'cancelled'].includes(loan.status.slug)
+            loan.kind === 'loan' &&
+            !loan.payment &&
+            !['requested', 'pending', 'rejected', 'cancelled'].includes(loan.status.slug)
          );
       }
 
@@ -195,6 +201,7 @@ export class LoansTableComponent {
       if (action.id === 'ticket') this.$ticket.emit(loan);
       if (action.id === 'payments') this.$payments.emit(loan);
       if (action.id === 'pay') this.$pay.emit(loan);
+      if (action.id === 'cancel') this.$cancel.emit(loan);
       if (action.id === 'edit') this.$edit.emit(loan);
    }
 

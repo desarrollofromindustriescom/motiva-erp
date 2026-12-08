@@ -72,6 +72,8 @@ const (
 	LnI18nKeyFundsMismatch    models.I18nKey = "LOAN_FUNDS_MISMATCH"
 	LnI18nKeyFundsInsufficent models.I18nKey = "LOAN_FUNDS_INSUFFICIENT"
 	LnI18nKeyNotPending       models.I18nKey = "LOAN_NOT_PENDING"
+	LnI18nKeyNotCancellable   models.I18nKey = "LOAN_NOT_CANCELLABLE"
+	LnI18nKeyRequestExists    models.I18nKey = "LOAN_REQUEST_EXISTS"
 	LnI18nKeyNotActive        models.I18nKey = "LOAN_NOT_ACTIVE"
 	LnI18nKeyPaymentAmount    models.I18nKey = "LOAN_PAYMENT_AMOUNT"
 	LnI18nKeyPaymentNotNext   models.I18nKey = "LOAN_PAYMENT_NOT_NEXT"
@@ -149,6 +151,99 @@ const (
 		RETURNING id
 	`
 
+	// a loan asked for on the website
+	LnQryInsertRequest string = `--sql
+		INSERT INTO loans (
+			folio,
+			request_date,
+			amount,
+			type,
+			no_payments,
+			rate_settings_id,
+			request_user_id,
+			status_id
+		) VALUES (
+			$1, $2, $3, $4::loan_type, $5, $6, $7, (SELECT id FROM status WHERE slug = 'requested')
+		)
+	`
+
+	// approved loan that wasn't handed over & has no payments (the rejected ones don't count)
+	lnCancellable string = `--sql
+		status.slug = 'active' AND
+		loans.payment IS NULL AND
+		NOT EXISTS (
+			SELECT 1
+			FROM payments
+			INNER JOIN payment_details ON payment_details.payment_id = payments.id
+			INNER JOIN status AS detail_status ON payment_details.status_id = detail_status.id
+			WHERE
+				payments.loan_id = loans.id AND
+				detail_status.slug <> 'rejected'
+		)
+	`
+	LnQryRowsCancellable string = `--sql
+		SELECT loans.id
+		FROM loans
+		INNER JOIN status ON loans.status_id = status.id
+		WHERE
+			loans.id = ANY($1::uuid[]) AND
+	` + lnCancellable
+	LnQryLockCancellable string = `--sql
+		SELECT loans.id
+		FROM loans
+		INNER JOIN status ON loans.status_id = status.id
+		WHERE
+			loans.id = $1 AND
+	` + lnCancellable + `
+		FOR UPDATE OF loans
+	`
+	// what every place lent, the general cash first (the order the balances are always locked in)
+	LnQryLentBy string = `--sql
+		SELECT
+			loan_details.amount,
+			cash_balances.id,
+			cash_balances.user_id,
+			loan_details.cash_balance_detail_id,
+			COALESCE(status.slug = 'active', FALSE)
+		FROM loan_details
+		INNER JOIN cash_balances ON loan_details.cash_balance_id = cash_balances.id
+		LEFT JOIN cash_balance_details ON loan_details.cash_balance_detail_id = cash_balance_details.id
+		LEFT JOIN status ON cash_balance_details.status_id = status.id
+		WHERE loan_details.loan_id = $1
+		ORDER BY cash_balances.user_id ASC NULLS FIRST, loan_details.id ASC
+	`
+	// money of a cancelled loan that goes back where it came from
+	LnQryInsertReturn string = `--sql
+		INSERT INTO movements (
+			folio,
+			amount,
+			type,
+			cash_balance_id,
+			cash_balance_detail_id,
+			recipient_loan_id,
+			user_id
+		) VALUES (
+			$1, $2, 'deposit'::movement_type, $3, $4, $5, $6
+		)
+	`
+	LnQryReturnToInvestment string = `--sql
+		UPDATE cash_balance_details
+		SET
+			current_amount = current_amount + $1,
+			last_update = $2
+		WHERE id = $3
+	`
+	LnQryCancel string = `--sql
+		UPDATE loans
+		SET status_id = (SELECT id FROM status WHERE slug = 'cancelled')
+		WHERE id = $1
+	`
+	LnQryCancelPayments string = `--sql
+		UPDATE payments
+		SET status_id = (SELECT id FROM status WHERE slug = 'cancelled')
+		WHERE loan_id = $1
+	`
+
 	// the loan is locked so it can't be approved twice at the same time
 	LnQryLockPending string = `--sql
 		SELECT
@@ -157,12 +252,14 @@ const (
 			loans.amount,
 			loans.type::text,
 			loans.no_payments,
-			loans.rate_settings_id
+			loans.rate_settings_id,
+			status.slug,
+			loans.request_user_id
 		FROM loans
 		INNER JOIN status ON loans.status_id = status.id
 		WHERE
 			loans.id = $1 AND
-			status.slug = 'pending'
+			status.slug IN ('pending', 'requested')
 		FOR UPDATE OF loans
 	`
 
@@ -475,6 +572,8 @@ const (
 			entries.created,
 			entries.kind` + lnFrom + `
 		ORDER BY
+			-- the ones asked for on the website are waiting for an answer, they go first
+			(entries.slug = 'requested') DESC,
 			CASE WHEN $22 = 'asc' THEN entries.folio END ASC,
 			CASE WHEN $22 = 'desc' THEN entries.folio END DESC,
 			entries.created DESC,
@@ -872,7 +971,8 @@ const (
 			borrowers.username,
 			borrowers.phone_number,
 			borrowers.curp,
-			borrowers.address` + lnFromOne + `
+			borrowers.address,
+			borrowers.email` + lnFromOne + `
 	`
 
 	// payments already fulfilled (paid in full) & what has been paid back (every payment detail)
@@ -955,6 +1055,7 @@ var (
 
 // state titles of the table
 var LnStatusTitles map[string]string = map[string]string{
+	"requested": "Solicitado",
 	"pending":   "Pendiente",
 	"active":    "Al corriente",
 	"rejected":  "Rechazado",
@@ -979,6 +1080,7 @@ var (
 	LnErrFundsMismatch    error = errors.New("Funds don't add up to the loan amount")
 	LnErrFundsInsufficent error = errors.New("Funds greater than what is available")
 	LnErrNotPending       error = errors.New("Loan doesn't exist or isn't pending")
+	LnErrNotCancellable   error = errors.New("Loan can't be cancelled")
 	LnErrTicketExists     error = errors.New("The payment of the loan was already registered")
 	LnErrTicketStatus     error = errors.New("The payment of a loan can only be registered once it was approved")
 	LnErrTicketNotFound   error = errors.New("Loan has no ticket")

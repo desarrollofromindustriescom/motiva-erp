@@ -13,6 +13,7 @@ import { FieldsLoan, LoanFunds, LoanInvestorFund, LoanType } from '../../../../.
 import { UserRow } from '../../../../../../../interfaces/user';
 import { FORMS_I18N_KEYS } from '../../../../../../data/repository/forms.repository';
 import { LOAN_TYPE_OPTIONS, LOANS_I18N_KEYS } from '../../../../../../data/repository/loans.repository';
+import { USERS_I18N_KEYS } from '../../../../../../data/repository/users.repository';
 import { DialogsService } from '../../../../../../data/services/dialogs.service';
 import { LoanCreationService } from '../../../../../../data/services/loan-creation.service';
 import { FieldErrorsComponent } from '../../../forms/field-errors/field-errors.component';
@@ -52,6 +53,49 @@ import { LoaderComponent } from '../../../forms/loader/loader.component';
          class="flex w-full flex-col gap-4"
          (submit)="$event.preventDefault()"
       >
+         @let applicant = $applicant();
+
+         @if (applicant) {
+            <aside class="border-contrast bg-contrast/10 flex w-full flex-col gap-2 rounded-xl border p-3">
+               <h3 class="text-second font-medium">{{ I18N.APPLICANT_TITLE | translate }}</h3>
+               <dl class="grid w-full grid-cols-1 gap-x-4 gap-y-1 text-sm md:grid-cols-2">
+                  <div class="flex flex-wrap gap-1">
+                     <dt class="font-medium">{{ USERS.DETAIL_NAME | translate }}:</dt>
+                     <dd>{{ applicant.fullname }}</dd>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                     <dt class="font-medium">{{ USERS.DETAIL_PHONE | translate }}:</dt>
+                     <dd>
+                        <a
+                           class="underline"
+                           [href]="'tel:' + applicant.phone_number"
+                           >{{ applicant.phone_number }}</a
+                        >
+                     </dd>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                     <dt class="font-medium">{{ USERS.DETAIL_EMAIL | translate }}:</dt>
+                     <dd class="break-all">
+                        <a
+                           class="underline"
+                           [href]="'mailto:' + applicant.email"
+                           >{{ applicant.email }}</a
+                        >
+                     </dd>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                     <dt class="font-medium">{{ USERS.DETAIL_CURP | translate }}:</dt>
+                     <dd class="break-all">{{ applicant.curp }}</dd>
+                  </div>
+                  <div class="flex flex-wrap gap-1 md:col-span-2">
+                     <dt class="font-medium">{{ USERS.DETAIL_ADDRESS | translate }}:</dt>
+                     <dd>{{ applicant.address }}</dd>
+                  </div>
+               </dl>
+               <p class="text-xs text-slate-600">{{ I18N.APPLICANT_HINT | translate }}</p>
+            </aside>
+         }
+
          <section class="flex w-full flex-col gap-2">
             <h3 class="text-second font-medium">{{ I18N.SECTION_REQUEST | translate }}</h3>
 
@@ -76,7 +120,7 @@ import { LoaderComponent } from '../../../forms/loader/loader.component';
                      [loading]="$searching()"
                      [ngModelOptions]="{ standalone: true }"
                      [options]="$options()"
-                     [disabled]="saving"
+                     [disabled]="saving || !!applicant"
                      [ngModel]="$borrower()"
                      (ngModelChange)="handleBorrower($event)"
                      (onFilter)="handleSearch($event.filter)"
@@ -384,10 +428,12 @@ export class LoanCreateDialogComponent {
 
    public readonly I18N = LOANS_I18N_KEYS;
    public readonly FORMS = FORMS_I18N_KEYS;
+   public readonly USERS = USERS_I18N_KEYS;
    public readonly TYPES = LOAN_TYPE_OPTIONS;
 
    public readonly $form: SignalForm<FieldsLoan> = this._loan.form;
    public readonly $saving: Signal<boolean> = computed(() => this._loan.saving);
+   public readonly $applicant = computed(() => this._loan.applicant);
    public readonly $borrower: Signal<UserRow | null> = computed(() => this._loan.borrower);
    public readonly $searching: Signal<boolean> = computed(() => this._loan.searching);
    public readonly $funds: Signal<LoanFunds | undefined> = computed(() => this._loan.funds);

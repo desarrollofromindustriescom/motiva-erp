@@ -193,6 +193,10 @@ export const LOANS_I18N_KEYS = {
    DETAIL_TICKET_ALT: 'LOANS_DETAIL_TICKET_ALT',
    TOOLTIP_EDIT: 'LOANS_TOOLTIP_EDIT',
    TOOLTIP_PAY: 'LOANS_TOOLTIP_PAY',
+   TOOLTIP_CANCEL: 'LOANS_TOOLTIP_CANCEL',
+   APPLICANT_TITLE: 'LOANS_APPLICANT_TITLE',
+   APPLICANT_HINT: 'LOANS_APPLICANT_HINT',
+   STATUS_REQUESTED: 'LOANS_STATUS_REQUESTED',
    STATUS_PENDING: 'LOANS_STATUS_PENDING',
    STATUS_ACTIVE: 'LOANS_STATUS_ACTIVE',
    STATUS_REJECTED: 'LOANS_STATUS_REJECTED',
@@ -257,6 +261,7 @@ export const LOAN_TYPE_OPTIONS: { id: LoanType; label: string }[] = [
 ];
 
 export const LOAN_STATUS_COLORS: Record<string, string> = {
+   requested: 'bg-contrast',
    pending: 'bg-main',
    active: 'bg-green-500',
    rejected: 'bg-red-500',

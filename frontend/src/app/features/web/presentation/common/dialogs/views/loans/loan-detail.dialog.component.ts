@@ -282,6 +282,7 @@ export class LoanDetailDialogComponent {
             { label: USERS_I18N_KEYS.DETAIL_PHONE, value: this.formatPhone(loan.borrower.phone_number) },
             { label: USERS_I18N_KEYS.DETAIL_CURP, value: loan.borrower.curp },
             { label: USERS_I18N_KEYS.DETAIL_ADDRESS, value: loan.borrower.address },
+            { label: USERS_I18N_KEYS.DETAIL_EMAIL, value: loan.borrower.email },
          ],
       });
 

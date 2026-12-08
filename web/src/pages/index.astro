@@ -5,6 +5,7 @@ import Carousel from '@components/Carousel.astro';
 import Contact from '@components/Contact.astro';
 import Footer from '@components/Footer.astro';
 import Header from '@components/Header.astro';
+import Quoter from '@components/Quoter.astro';
 import ScrollTopButton from '@components/ScrollTopButton.astro';
 import Section from '@components/Section.astro';
 import Testimonials from '@components/Testimonials.astro';
@@ -47,7 +48,7 @@ const shareImage = await getImage({ src: picture, width: 1200, height: 630, fit:
          >
             {id === 'opiniones' && <Testimonials testimonials={testimonials} />}
             {id === 'contacto' && <Contact />}
-            {id === 'cotizador' && <div class="h-[30svh]" />}
+            {id === 'cotizador' && <Quoter />}
          </Section>
       ))}
    </main>

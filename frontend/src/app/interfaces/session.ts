@@ -17,4 +17,6 @@ export interface Session {
    guaranteeAddress: string | null;
    accountClabe: string | null;
    accountBank: string | null;
+   // only active users can use the app (a pending one asked for a loan on the website & wasn't approved yet)
+   status: string;
 }

@@ -75,6 +75,8 @@ export type LoansFilters = Record<string, string>;
 export type LoanKind = 'loan' | 'agreement';
 
 export interface LoanRow {
+   // approved but not handed over nor paid yet, so it can still be cancelled
+   cancellable: boolean;
    // a loan or an agreement: both are listed together
    kind: LoanKind;
    id: string;
@@ -98,7 +100,7 @@ export interface LoansPage {
    size: number;
 }
 
-export type LoanActionId = 'details' | 'ticket' | 'payments' | 'edit' | 'pay';
+export type LoanActionId = 'details' | 'ticket' | 'payments' | 'edit' | 'pay' | 'cancel';
 
 // how a loan was handed to the borrower: the receipt (an image) only exists for transfers
 export type LoanPaymentMethod = 'cash' | 'transfer';
@@ -160,6 +162,7 @@ export interface LoanDetail {
       phone_number: string | null;
       curp: string | null;
       address: string | null;
+      email: string | null;
    };
    general: LoanLender | null;
    investors: LoanLender[];
@@ -312,3 +315,6 @@ export interface AgreementQuote {
    payment: number;
    total: number;
 }
+
+// who asked for a loan on the website, it isn't an active user yet
+export type LoanApplicant = LoanDetail['borrower'];

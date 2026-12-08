@@ -124,6 +124,8 @@ func Validate(response http.ResponseWriter, request *http.Request) {
 			GuaranteeAddress:     session.User.GuaranteeAddress,
 			AccountClabe:         session.User.AccountClabe,
 			AccountBank:          session.User.AccountBank,
+			// the session is only found while the user & the session share the active status
+			Status: session.Status.Slug,
 		},
 	}
 

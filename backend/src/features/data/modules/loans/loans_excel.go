@@ -18,6 +18,7 @@ var loansWidths = []float64{14, 32, 16, 16, 16, 12, 12}
 
 // colors of the state of a loan, like in the table
 var loanStatusColors = map[string]string{
+	"requested": "319FA1",
 	"pending":   "F27732",
 	"active":    "22B14C",
 	"rejected":  "E53935",

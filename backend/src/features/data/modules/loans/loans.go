@@ -464,12 +464,46 @@ func save(ctx context.Context, executor *models.User, payload *controller.NewLoa
 
 	defer tx.Rollback(ctx)
 
-	if err = tx.QueryRow(ctx, repository.LnQryActiveBorrower, borrowerID).Scan(new(int)); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, repository.LnErrBorrowerInvalid
+	var (
+		loanID uuid.UUID
+		number string
+		status = "pending"
+	)
+
+	if existing != nil {
+		var applicant uuid.UUID
+
+		// only a pending or requested loan can change, it is locked so it can't be approved at the same time
+		if err = tx.QueryRow(ctx, repository.LnQryLockPending, *existing).Scan(&loanID, &number, new(int), new(string), new(int), new(uuid.UUID), &status, &applicant); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, repository.LnErrNotPending
+			}
+
+			return nil, err
 		}
 
-		return nil, err
+		// a requested loan is always of who asked for it
+		if status == "requested" && borrowerID != applicant {
+			return nil, repository.LnErrBorrowerInvalid
+		}
+	}
+
+	// first the user & then the loan: approving a requested one activates its applicant
+	if status == "requested" && taken != nil {
+		if _, err = tx.Exec(ctx, repository.UsrQryActivateApplicant, borrowerID); err != nil {
+			return nil, err
+		}
+	}
+
+	// the applicant of a requested loan stays pending while the loan isn't approved
+	if status != "requested" || taken != nil {
+		if err = tx.QueryRow(ctx, repository.LnQryActiveBorrower, borrowerID).Scan(new(int)); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, repository.LnErrBorrowerInvalid
+			}
+
+			return nil, err
+		}
 	}
 
 	interest, err := activeSetting(ctx, tx, settingSlug(payload.Type, "rate", payload.NoPayments))
@@ -484,11 +518,6 @@ func save(ctx context.Context, executor *models.User, payload *controller.NewLoa
 		return nil, repository.LnErrAmountTooLarge
 	}
 
-	var (
-		loanID uuid.UUID
-		number string
-	)
-
 	now := time.Now()
 
 	if existing == nil {
@@ -499,22 +528,9 @@ func save(ctx context.Context, executor *models.User, payload *controller.NewLoa
 		if err = tx.QueryRow(ctx, repository.LnQryInsert, number, now, int(amount), payload.Type, payload.NoPayments, interest.id, borrowerID).Scan(&loanID); err != nil {
 			return nil, err
 		}
-	} else {
-		// only a pending loan can change, it is locked so it can't be approved at the same time
-		if err = tx.QueryRow(ctx, repository.LnQryLockPending, *existing).Scan(&loanID, &number, new(int), new(string), new(int), new(uuid.UUID)); err != nil {
-			if errors.Is(err, pgx.ErrNoRows) {
-				return nil, repository.LnErrNotPending
-			}
-
-			return nil, err
-		}
-
-		if _, err = tx.Exec(ctx, repository.LnQryUpdate, loanID, int(amount), payload.Type, payload.NoPayments, interest.id, borrowerID); err != nil {
-			return nil, err
-		}
+	} else if _, err = tx.Exec(ctx, repository.LnQryUpdate, loanID, int(amount), payload.Type, payload.NoPayments, interest.id, borrowerID); err != nil {
+		return nil, err
 	}
-
-	status := "pending"
 
 	if taken != nil {
 		if err = takeFunds(ctx, tx, executor, loanID, payload.Type, payload.NoPayments, amount, interest, taken); err != nil {
@@ -565,14 +581,23 @@ func Approve(ctx context.Context, executor *models.User, loanID uuid.UUID, paylo
 		loanType   string
 		noPayments int
 		rateID     uuid.UUID
+		status     string
+		borrowerID uuid.UUID
 	)
 
-	if err = tx.QueryRow(ctx, repository.LnQryLockPending, loanID).Scan(&loanID, &number, &amount, &loanType, &noPayments, &rateID); err != nil {
+	if err = tx.QueryRow(ctx, repository.LnQryLockPending, loanID).Scan(&loanID, &number, &amount, &loanType, &noPayments, &rateID, &status, &borrowerID); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, repository.LnErrNotPending
 		}
 
 		return nil, err
+	}
+
+	// first the user & then the loan
+	if status == "requested" {
+		if _, err = tx.Exec(ctx, repository.UsrQryActivateApplicant, borrowerID); err != nil {
+			return nil, err
+		}
 	}
 
 	// the loan keeps the interest it was requested with
@@ -785,6 +810,10 @@ func GetPage(ctx context.Context, payload *controller.LoansQueryPayload) (*contr
 		return nil, err
 	}
 
+	if err = loadRowsCancellable(ctx, result.Items); err != nil {
+		return nil, err
+	}
+
 	return result, nil
 }
 
@@ -860,6 +889,7 @@ func GetByID(ctx context.Context, id uuid.UUID) (*controller.LoanDetailPreview, 
 			&detail.Borrower.PhoneNumber,
 			&detail.Borrower.CURP,
 			&detail.Borrower.Address,
+			&detail.Borrower.Email,
 		)
 	}
 

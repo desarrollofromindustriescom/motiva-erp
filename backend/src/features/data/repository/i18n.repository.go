@@ -26,4 +26,5 @@ var I18nTagsKeys map[string]models.I18nKey = map[string]models.I18nKey{
 	"oneof":              UsrI18nKeyFieldOneOf,
 	"uuid":               UsrI18nKeyFieldOneOf,
 	"datetime":           UsrI18nKeyFieldOneOf,
+	"email":              UsrI18nKeyFieldEmail,
 }

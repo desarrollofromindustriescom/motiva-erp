@@ -10,6 +10,7 @@ const (
 	UsrI18nKeyFieldPhone     models.I18nKey = "FIELD_PHONE"
 	UsrI18nKeyFieldCURP      models.I18nKey = "FIELD_CURP"
 	UsrI18nKeyFieldClabe     models.I18nKey = "FIELD_CLABE"
+	UsrI18nKeyFieldEmail     models.I18nKey = "FIELD_EMAIL"
 	UsrI18nKeyFieldMaxLength models.I18nKey = "FIELD_MAX_LENGTH"
 	UsrI18nKeyFieldOneOf     models.I18nKey = "FIELD_ONE_OF"
 
@@ -132,6 +133,28 @@ const (
 			passwordChanged = FALSE
 		WHERE id = $1
 	`
+	// serializes the loan requests of the website, so the same person can't be registered twice at once
+	UsrQryLockApplicants string = `--sql
+		SELECT pg_advisory_xact_lock(hashtext('loan_requests'))
+	`
+	UsrQryNamesByCURP string = `--sql
+		SELECT fullname
+		FROM users
+		WHERE UPPER(TRIM(curp)) = $1
+	`
+	// a borrower that asked for a loan on the website: it can't be used until its loan is approved
+	UsrQryCreateApplicant string = `--sql
+		INSERT INTO users (fullname, username, password, profile, phone_number, curp, address, email, status_id)
+		VALUES ($1, $2, $3, 'borrower', $4, $5, $6, $7, (SELECT id FROM status WHERE slug = 'pending'))
+		RETURNING id
+	`
+	UsrQryActivateApplicant string = `--sql
+		UPDATE users
+		SET status_id = (SELECT id FROM status WHERE slug = 'active')
+		WHERE
+			id = $1 AND
+			status_id = (SELECT id FROM status WHERE slug = 'pending')
+	`
 	UsrQryCreate string = `--sql
 		INSERT INTO users (
 			fullname,
@@ -218,4 +241,5 @@ var (
 	UsrErrPasswordSelf      error = errors.New("A user can't regenerate its own password")
 	UsrErrPasswordProtected error = errors.New("Password of this profile can't be regenerated")
 	UsrErrGuaranteeRemoval  error = errors.New("Guarantee can't be removed once saved")
+	UsrErrAlreadyRegistered error = errors.New("There is already a user with that name & CURP")
 )

@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
    phone_number VARCHAR(13),
    curp CHARACTER(18),
    address VARCHAR(512),
+   email VARCHAR(256),
    guarantee_fullname VARCHAR(256),
    guarantee_phone_number VARCHAR(13),
    guarantee_address VARCHAR(512),

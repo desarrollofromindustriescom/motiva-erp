@@ -104,7 +104,7 @@ type LoansFiltersPayload struct {
 	WithMora    bool     `json:"with_mora"`
 	Type        string   `json:"type" validate:"omitempty,oneof=weekly biweekly monthly"`
 	Payments    []int    `json:"payments" validate:"omitempty,max=13,dive,gte=1,lte=13"`
-	Statuses    []string `json:"statuses" validate:"omitempty,max=6,dive,oneof=pending active rejected finished expired cancelled"`
+	Statuses    []string `json:"statuses" validate:"omitempty,max=7,dive,oneof=requested pending active rejected finished expired cancelled"`
 	AmountMin   *float64 `json:"amount_min" validate:"omitempty,gte=0"`
 	AmountMax   *float64 `json:"amount_max" validate:"omitempty,gte=0"`
 	TotalMin    *float64 `json:"total_min" validate:"omitempty,gte=0"`
@@ -146,6 +146,8 @@ type LoanRowPreview struct {
 	CreatedAt  time.Time            `json:"created_at"`
 	// how the loan was handed over (cash or transfer), null until it is registered
 	Payment *string `json:"payment"`
+	// approved but not handed over nor paid yet, so it can still be cancelled
+	Cancellable bool `json:"cancellable"`
 }
 
 type LoansPagePreview struct {
@@ -183,6 +185,7 @@ type LoanBorrowerDetailPreview struct {
 	PhoneNumber *string   `json:"phone_number"`
 	CURP        *string   `json:"curp"`
 	Address     *string   `json:"address"`
+	Email       *string   `json:"email"`
 }
 
 /**
@@ -401,4 +404,37 @@ type AgreementPreview struct {
 	Rate          float64   `json:"rate"`
 	PaymentAmount float64   `json:"payment_amount"`
 	Total         float64   `json:"total"`
+}
+
+/**
+ * Terms of a quotation, anyone can ask for it
+ */
+type QuotationPayload struct {
+	Amount     float64 `json:"amount" validate:"required,monetary"`
+	Type       string  `json:"type" validate:"required,oneof=weekly biweekly monthly"`
+	NoPayments int     `json:"no_payments" validate:"required,gte=1,lte=13"`
+}
+
+/**
+ * What would be paid: it is public, so the interest isn't part of it
+ */
+type QuotationPreview struct {
+	Payment     float64 `json:"payment"`
+	LastPayment float64 `json:"last_payment"`
+	Total       float64 `json:"total"`
+	NoPayments  int     `json:"no_payments"`
+}
+
+/**
+ * Loan asked for on the website by someone that isn't a user yet, anyone can send it
+ */
+type LoanRequestPayload struct {
+	Fullname    string  `json:"fullname" validate:"required,min=3,max=128"`
+	PhoneNumber string  `json:"phone_number" validate:"required,phone"`
+	CURP        string  `json:"curp" validate:"required,curp"`
+	Address     string  `json:"address" validate:"required,min=8,max=512"`
+	Email       string  `json:"email" validate:"required,email,max=256"`
+	Amount      float64 `json:"amount" validate:"required,monetary"`
+	Type        string  `json:"type" validate:"required,oneof=weekly biweekly monthly"`
+	NoPayments  int     `json:"no_payments" validate:"required,gte=1,lte=13"`
 }

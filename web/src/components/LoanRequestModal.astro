@@ -1,0 +1,159 @@
+---
+import { EMAIL, PHONE, PHONE_LABEL } from '@scripts/contact';
+
+const label = 'text-second/70 flex flex-col gap-1.5 text-sm font-medium';
+const field =
+   'bg-surface text-second focus:ring-contrast h-12 w-full rounded-2xl px-4 text-base font-medium outline-none focus:ring-2 user-invalid:ring-2 user-invalid:ring-red-500';
+const hint = 'hidden text-xs font-normal text-red-600 peer-user-invalid:block';
+
+interface Field {
+   name: string;
+   label: string;
+   error: string;
+   attributes: astroHTML.JSX.InputHTMLAttributes;
+}
+
+const fields: Field[] = [
+   {
+      name: 'fullname',
+      label: 'Nombre completo',
+      error: 'Escribe tu nombre y apellidos.',
+      attributes: { type: 'text', autocomplete: 'name', maxlength: 128, pattern: '\\s*\\S+(\\s+\\S+)+\\s*' },
+   },
+   {
+      name: 'phone_number',
+      label: 'Teléfono (10 dígitos)',
+      error: 'El teléfono debe tener 10 dígitos.',
+      attributes: { type: 'tel', autocomplete: 'tel-national', inputmode: 'numeric', pattern: '[0-9]{10}' },
+   },
+   {
+      name: 'curp',
+      label: 'CURP',
+      error: 'Revisa tu CURP, son 18 caracteres.',
+      attributes: {
+         type: 'text',
+         autocomplete: 'off',
+         maxlength: 18,
+         pattern: '[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[A-Z0-9][0-9]',
+      },
+   },
+   {
+      name: 'address',
+      label: 'Dirección',
+      error: 'Escribe calle, número, colonia y municipio.',
+      attributes: { type: 'text', autocomplete: 'street-address', minlength: 8, maxlength: 512 },
+   },
+   {
+      name: 'email',
+      label: 'Correo',
+      error: 'Escribe un correo válido.',
+      attributes: { type: 'email', autocomplete: 'email', maxlength: 256, pattern: '[^@\\s]+@[^@\\s]+\\.[^@\\s]+' },
+   },
+];
+---
+
+<dialog
+   class="text-second backdrop:bg-second/60 m-auto max-h-[92svh] w-[min(34rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] bg-white p-0 backdrop:backdrop-blur-sm open:flex"
+   aria-labelledby="loan-request-title"
+   data-request-modal
+>
+   <header class="flex shrink-0 flex-col gap-3 px-6 pt-6 pb-4">
+      <div class="flex items-start justify-between gap-4">
+         <h2
+            id="loan-request-title"
+            class="text-2xl font-bold tracking-tight"
+         >
+            Solicita tu préstamo
+         </h2>
+         <button
+            type="button"
+            class="bg-surface flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none"
+            aria-label="Cerrar"
+            data-request-close
+         >
+            ×
+         </button>
+      </div>
+      {/* always visible, outside of what scrolls */}
+      <p class="border-main bg-main/10 rounded-2xl border px-4 py-3 text-sm font-medium">
+         El servicio se limita a la zona metropolitana de Pachuca, Hidalgo.
+      </p>
+   </header>
+
+   <div class="min-h-0 overflow-y-auto px-6 pb-6">
+      <form
+         class="flex flex-col gap-4"
+         data-request-form
+      >
+         <p
+            class="text-second/70 text-sm"
+            data-request-summary
+         ></p>
+         {fields.map(({ name, label: text, error, attributes }) => (
+            <label class={label}>
+               {text}
+               <input
+                  name={name}
+                  required
+                  class:list={['peer', field, name === 'curp' && 'uppercase']}
+                  {...attributes}
+               />
+               <span class={hint}>{error}</span>
+            </label>
+         ))}
+         <button
+            type="submit"
+            class="bg-main h-14 shrink-0 cursor-pointer rounded-full text-lg font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled
+         >
+            Pedir préstamo
+         </button>
+      </form>
+
+      <div
+         class="flex flex-col items-center gap-3 py-6 text-center"
+         role="status"
+         hidden
+         data-request-result
+      >
+         <h3
+            class="text-2xl font-bold tracking-tight"
+            data-request-result-title
+         ></h3>
+         <p
+            class="text-second/70"
+            data-request-result-text
+         ></p>
+         <p
+            class="font-medium"
+            hidden
+            data-request-result-contact
+         >
+            <a
+               class="text-contrast hover:underline"
+               href={`tel:${PHONE}`}
+            >
+               {PHONE_LABEL}
+            </a>
+            ·
+            <a
+               class="text-contrast break-all hover:underline"
+               href={`mailto:${EMAIL}`}
+            >
+               {EMAIL}
+            </a>
+         </p>
+         <button
+            type="button"
+            class="bg-second mt-2 h-12 cursor-pointer rounded-full px-10 font-bold text-white"
+            data-request-close
+         >
+            Cerrar
+         </button>
+      </div>
+   </div>
+</dialog>
+
+<script>
+   import '@scripts/loan-request';
+</script>

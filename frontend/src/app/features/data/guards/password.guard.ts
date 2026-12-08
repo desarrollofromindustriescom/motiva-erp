@@ -14,7 +14,7 @@ const currentSession = (_authentication: AuthenticationService, _session: Sessio
    _authentication
       .recoverSession({ hideError: true })
       .catch(() => undefined)
-      .then((): Session | null => _session.session);
+      .then((): Session | null => (_session.session?.status === 'active' ? _session.session : null));
 
 /**
  * Keeps the user out of the app until it has changed the password it was given

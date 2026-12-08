@@ -19,6 +19,10 @@ const (
 	MwMaxClients       int           = 10_000
 	MwAuthTokenKey     string        = "Bearer"
 	MwAuthTokenLength  int           = 64
+
+	// loan requests of one client: how many at once & every how much one comes back
+	MwLoanRequestBurst int           = 5
+	MwLoanRequestEvery time.Duration = 5 * time.Minute
 )
 
 var (

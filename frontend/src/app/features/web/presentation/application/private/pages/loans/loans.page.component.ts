@@ -11,6 +11,7 @@ import { DialogsService } from '../../../../../../data/services/dialogs.service'
 import { LoanPaymentPayService } from '../../../../../../data/services/loan-payment-pay.service';
 import { AgreementCreationService } from '../../../../../../data/services/agreement-creation.service';
 import { LoansCalendarService } from '../../../../../../data/services/loans-calendar.service';
+import { LoanCancellationService } from '../../../../../../data/services/loan-cancellation.service';
 import { LoanTicketService } from '../../../../../../data/services/loan-ticket.service';
 import { LoanPaymentsService } from '../../../../../../data/services/loan-payments.service';
 import { LoanDetailService } from '../../../../../../data/services/loan-detail.service';
@@ -38,6 +39,7 @@ import { LoansTableComponent } from './components/loans-table.component';
       (ticket)="handleTicket({ loan: $event })"
       (payments)="handlePayments({ loan: $event })"
       (pay)="handlePay({ loan: $event })"
+      (cancel)="handleCancel({ loan: $event })"
    />`,
 })
 export class LoansPageComponent {
@@ -52,6 +54,7 @@ export class LoansPageComponent {
    private readonly _agreement: AgreementCreationService = inject(AgreementCreationService);
    private readonly _pay: LoanPaymentPayService = inject(LoanPaymentPayService);
    private readonly _ticket: LoanTicketService = inject(LoanTicketService);
+   private readonly _cancellation: LoanCancellationService = inject(LoanCancellationService);
 
    constructor() {
       // filters are never active when entering the page
@@ -169,6 +172,10 @@ export class LoansPageComponent {
          component: LoanPaymentsDialogComponent,
          size: 'lg',
       });
+   }
+
+   public handleCancel({ loan }: { loan: LoanRow }): void {
+      this._cancellation.cancel({ id: loan.id, folio: compactFolio(loan.folio) });
    }
 
    /**

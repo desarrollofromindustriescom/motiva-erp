@@ -17,3 +17,70 @@
       scroll-behavior: smooth;
    }
 }
+
+/*
+ * Options of the selects, only outside Apple devices (they keep their own picker). Browsers without
+ * customizable selects show the native one.
+ */
+@supports (appearance: base-select) {
+   [data-styled-select] select,
+   [data-styled-select] ::picker(select) {
+      appearance: base-select;
+   }
+
+   [data-styled-select] select {
+      align-items: center;
+      justify-content: space-between;
+      border: 0;
+      cursor: pointer;
+   }
+
+   [data-styled-select] select::picker-icon {
+      color: color-mix(in srgb, var(--color-second) 60%, transparent);
+      transition: rotate 0.2s;
+   }
+
+   [data-styled-select] select:open::picker-icon {
+      rotate: 180deg;
+   }
+
+   [data-styled-select] ::picker(select) {
+      max-height: 18rem;
+      margin-block: 0.5rem;
+      padding: 0.5rem;
+      border: 1px solid color-mix(in srgb, var(--color-second) 10%, transparent);
+      border-radius: 1rem;
+      background: white;
+      box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--color-second) 18%, transparent);
+   }
+
+   [data-styled-select] option {
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      color: var(--color-second);
+      cursor: pointer;
+   }
+
+   [data-styled-select] option:hover,
+   [data-styled-select] option:focus-visible {
+      background: var(--color-surface);
+      outline: none;
+   }
+
+   [data-styled-select] option:checked {
+      color: var(--color-main);
+      font-weight: 700;
+   }
+
+   /* the check mark goes at the end of the option */
+   [data-styled-select] option::checkmark {
+      order: 1;
+   }
+}
+
+/* the page behind an open modal doesn't scroll */
+html:has(dialog[open]) {
+   overflow: hidden;
+}

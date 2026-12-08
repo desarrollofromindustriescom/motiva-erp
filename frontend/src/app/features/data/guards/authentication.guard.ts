@@ -13,6 +13,11 @@ export const authenticationGuard: CanActivateFn & CanActivateChildFn = (): Promi
 
    return _authentication
       .recoverSession({ hideError: true })
-      .then((): boolean | UrlTree => (_session.token && _session.session ? true : exit))
+      .then((): boolean | UrlTree | Promise<UrlTree> => {
+         if (!_session.token || !_session.session) return exit;
+
+         // the api already rejects them, a session of a user that isn't active is forgotten
+         return _session.session.status === 'active' ? true : _session.clear().then((): UrlTree => exit);
+      })
       .catch((): UrlTree => exit);
 };

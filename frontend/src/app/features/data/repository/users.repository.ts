@@ -51,6 +51,8 @@ export const USERS_I18N_KEYS = {
    ROLE_BORROWER: 'USERS_ROLE_BORROWER',
    STATUS_ACTIVE: 'USERS_STATUS_ACTIVE',
    STATUS_INACTIVE: 'USERS_STATUS_INACTIVE',
+   STATUS_PENDING: 'USERS_STATUS_PENDING',
+   DETAIL_EMAIL: 'USERS_DETAIL_EMAIL',
    MODULE_TITLE: 'USERS_MODULE_TITLE',
    ACTIONS_TITLE: 'USERS_ACTIONS_TITLE',
    ACTION_NEW_USER: 'USERS_ACTION_NEW_USER',
@@ -93,6 +95,7 @@ export const USERS_ROLE_COLORS: Record<string, string> = {
 export const USERS_STATUS_COLORS: Record<string, string> = {
    active: 'bg-green-500',
    inactive: 'bg-slate-500',
+   pending: 'bg-main',
 };
 
 /**

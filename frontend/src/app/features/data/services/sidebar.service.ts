@@ -154,6 +154,7 @@ export class SidebarService {
                   label: LOANS_I18N_KEYS.FILTER_STATUS,
                   type: 'multiselect',
                   options: [
+                     option('requested', LOANS_I18N_KEYS.STATUS_REQUESTED),
                      option('pending', LOANS_I18N_KEYS.STATUS_PENDING),
                      option('active', LOANS_I18N_KEYS.STATUS_ACTIVE),
                      option('expired', LOANS_I18N_KEYS.STATUS_EXPIRED),
@@ -252,6 +253,11 @@ export class SidebarService {
                      {
                         id: 'inactive',
                         label: USERS_I18N_KEYS.STATUS_INACTIVE,
+                        allowed: { superadmin: true, administrator: true, manager: true },
+                     },
+                     {
+                        id: 'pending',
+                        label: USERS_I18N_KEYS.STATUS_PENDING,
                         allowed: { superadmin: true, administrator: true, manager: true },
                      },
                   ],

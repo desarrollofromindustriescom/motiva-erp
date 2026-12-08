@@ -25,4 +25,5 @@ type ValidatePreview struct {
 	GuaranteeAddress     *string   `json:"guarantee_address"`
 	AccountClabe         *string   `json:"account_clabe"`
 	AccountBank          *string   `json:"account_bank"`
+	Status               string    `json:"status"`
 }

@@ -1,0 +1,110 @@
+---
+import LoanRequestModal from '@components/LoanRequestModal.astro';
+import { DEFAULTS, TERMS, termLabel } from '@scripts/quoter-terms';
+
+const field =
+   'bg-surface text-second focus:ring-contrast h-14 w-full rounded-2xl px-4 text-lg font-medium outline-none focus:ring-2';
+const label = 'text-second/70 flex flex-col gap-2 text-sm font-medium';
+---
+
+<div class="mx-auto mt-8 grid max-w-4xl gap-4 px-6 lg:mt-12 lg:grid-cols-2 lg:gap-6">
+   <form
+      class="flex flex-col justify-center gap-5"
+      novalidate
+      data-quoter
+   >
+      <label class={label}>
+         Monto
+         <span class="relative">
+            <span class="text-second pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg font-medium">
+               $
+            </span>
+            <input
+               name="amount"
+               type="text"
+               inputmode="decimal"
+               autocomplete="off"
+               value={DEFAULTS.amount.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+               class:list={[field, 'pr-16 pl-9']}
+            />
+            <span class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">MXN</span>
+         </span>
+      </label>
+
+      <label class={label}>
+         Tipo de plazo
+         <select
+            name="type"
+            class={field}
+         >
+            {Object.entries(TERMS).map(([value, term]) => (
+               <option
+                  value={value}
+                  selected={value === DEFAULTS.type}
+               >
+                  {term.label}
+               </option>
+            ))}
+         </select>
+      </label>
+
+      <label class={label}>
+         Tiempo
+         <select
+            name="payments"
+            class={field}
+         >
+            {Array.from({ length: TERMS[DEFAULTS.type].max }, (_, index) => index + 1).map((payments) => (
+               <option
+                  value={payments}
+                  selected={payments === DEFAULTS.payments}
+               >
+                  {termLabel(DEFAULTS.type, payments)}
+               </option>
+            ))}
+         </select>
+      </label>
+
+      <div class="grid grid-cols-2 gap-3">
+         <button
+            type="submit"
+            class="bg-main h-14 cursor-pointer rounded-full text-lg font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+         >
+            Cotizar
+         </button>
+         <button
+            type="button"
+            class="bg-second h-14 cursor-pointer rounded-full text-lg font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+            data-quoter-request
+         >
+            Solicitar
+         </button>
+      </div>
+   </form>
+
+   <div
+      class="bg-second flex min-h-72 flex-col items-center justify-center gap-2 rounded-[1.75rem] p-8 text-center text-white"
+      aria-live="polite"
+      data-quoter-result
+   >
+      <p
+         class="text-white/70"
+         data-quoter-caption
+      >
+         Tu pago
+      </p>
+      <p
+         class="text-5xl font-bold tracking-tight break-all lg:text-6xl"
+         data-quoter-payment
+      >
+         —
+      </p>
+      <p data-quoter-detail></p>
+   </div>
+</div>
+
+<LoanRequestModal />
+
+<script>
+   import '@scripts/quoter';
+</script>

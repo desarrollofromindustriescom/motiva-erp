@@ -24,6 +24,11 @@ func Router() *http.ServeMux {
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodDelete, repository.RouteRevokeSession), handlers.RevokeSession)
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLogout), handlers.Logout)
 
+	// Public: the quotation of the website
+	api.HandleFunc(fmt.Sprintf("%s %s", "QUERY", repository.RouteQuotation), handlers.QueryQuotation)
+	// it registers a user & a loan, so every client can only send a few
+	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanRequests), middleware.LimitLoanRequests(handlers.CreateLoanRequest))
+
 	// Settings & general cash balance: only superadmin & administrator
 	settingsProfiles := []string{repository.ProfileSuperadmin, repository.ProfileAdministrator}
 
@@ -94,6 +99,7 @@ func Router() *http.ServeMux {
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanDepositReject), middleware.Authorize(handlers.RejectLoanDeposit, usersProfiles...))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodGet, repository.RouteLoanTicket), middleware.Authorize(handlers.GetLoanTicket, usersProfiles...))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPut, repository.RouteLoan), middleware.Authorize(handlers.UpdateLoan, usersProfiles...))
+	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanCancel), middleware.Authorize(handlers.CancelLoan, usersProfiles...))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanApprove), middleware.Authorize(handlers.ApproveLoan, usersProfiles...))
 
 	// Panel of the borrower: only its own loans
