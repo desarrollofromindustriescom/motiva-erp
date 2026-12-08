@@ -239,6 +239,7 @@ func GetByID(ctx context.Context, id uuid.UUID, profiles []string) (*controller.
 		&user.CreatedAt,
 		&user.Status.Slug,
 		&user.Status.Title,
+		&user.Email,
 	)
 
 	if err != nil {

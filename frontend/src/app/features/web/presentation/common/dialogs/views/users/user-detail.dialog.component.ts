@@ -180,6 +180,8 @@ export class UserDetailDialogComponent {
 
       if (user.profile === 'borrower') rows.push({ label: USERS_I18N_KEYS.DETAIL_ADDRESS, value: user.address });
 
+      if (user.email) rows.push({ label: USERS_I18N_KEYS.DETAIL_EMAIL, value: user.email });
+
       rows.push({ label: USERS_I18N_KEYS.DETAIL_CREATED, value: this.date.transform(user.created_at, 'dd.MM.yyyy') });
 
       return rows;

@@ -107,6 +107,8 @@ type UserDetailPreview struct {
 	AccountBank          *string            `json:"account_bank"`
 	CreatedAt            time.Time          `json:"created_at"`
 	Status               *UserStatusPreview `json:"status"`
+	// only the ones that asked for a loan on the website have it
+	Email *string `json:"email"`
 }
 
 /**

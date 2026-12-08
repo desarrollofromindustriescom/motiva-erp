@@ -101,7 +101,8 @@ const (
 			users.account_bank,
 			users.created_at,
 			status.slug,
-			status.title
+			status.title,
+			users.email
 		FROM users
 		INNER JOIN status ON users.status_id = status.id
 		WHERE

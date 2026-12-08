@@ -136,4 +136,6 @@ export interface UserDetail {
    account_bank: string | null;
    created_at: string;
    status: Status;
+   // only the ones that asked for a loan on the website have it
+   email: string | null;
 }
