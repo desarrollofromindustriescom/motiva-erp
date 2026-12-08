@@ -7,6 +7,7 @@ import { InvestorBalanceService } from '../../../../../../data/services/investor
 import { UserPasswordService } from '../../../../../../data/services/user-password.service';
 import { UserEditService } from '../../../../../../data/services/user-edit.service';
 import { UserDeletionService } from '../../../../../../data/services/user-deletion.service';
+import { UserApprovalService } from '../../../../../../data/services/user-approval.service';
 import { UserDetailService } from '../../../../../../data/services/user-detail.service';
 import { FORMS_I18N_KEYS } from '../../../../../../data/repository/forms.repository';
 import { DIALOG_I18N_KEYS, USER_EDIT_TITLES } from '../../../../../../data/repository/dialog.repository';
@@ -33,6 +34,7 @@ const ACTIONS: DetailAction[] = [
    { id: 'wallet', icon: 'bx-wallet', label: USERS_I18N_KEYS.BUTTON_WALLET },
    { id: 'edit', icon: 'bx-pencil', label: FORMS_I18N_KEYS.BUTTON_EDIT },
    { id: 'delete', icon: 'bx-trash', label: USERS_I18N_KEYS.BUTTON_DELETE, danger: true },
+   { id: 'approve', icon: 'bx-user-check', label: USERS_I18N_KEYS.BUTTON_APPROVE },
 ];
 
 /**
@@ -144,6 +146,7 @@ export class UserDetailDialogComponent {
    private readonly _detail: UserDetailService = inject(UserDetailService);
    private readonly _dialogs: DialogsService = inject(DialogsService);
    private readonly _deletion: UserDeletionService = inject(UserDeletionService);
+   private readonly _approval: UserApprovalService = inject(UserApprovalService);
    private readonly _edit: UserEditService = inject(UserEditService);
    private readonly _password: UserPasswordService = inject(UserPasswordService);
    private readonly _balance: InvestorBalanceService = inject(InvestorBalanceService);
@@ -216,7 +219,12 @@ export class UserDetailDialogComponent {
    public readonly $actions: Signal<DetailAction[]> = computed(() => {
       const user: UserDetail | undefined = this.$user();
 
-      return ACTIONS.filter((action: DetailAction) => action.id !== 'wallet' || user?.profile === 'investor');
+      return ACTIONS.filter(
+         (action: DetailAction) =>
+            (action.id !== 'wallet' || user?.profile === 'investor') &&
+            // only a rejected user can be approved
+            (action.id !== 'approve' || user?.status.slug === 'rejected'),
+      );
    });
 
    constructor() {
@@ -241,6 +249,7 @@ export class UserDetailDialogComponent {
 
    public handleAction({ action, user }: { action: DetailAction; user: UserDetail }): void {
       if (action.id === 'delete') this._deletion.delete({ id: user.id });
+      if (action.id === 'approve') this._approval.approve({ id: user.id });
 
       if (action.id === 'wallet') {
          this._balance.open({ id: user.id });

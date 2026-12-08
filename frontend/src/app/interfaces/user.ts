@@ -119,7 +119,7 @@ export interface UsersPage {
    size: number;
 }
 
-export type UserActionId = 'details' | 'documents' | 'wallet' | 'password' | 'edit' | 'delete';
+export type UserActionId = 'details' | 'documents' | 'wallet' | 'password' | 'edit' | 'delete' | 'approve';
 
 export interface UserDetail {
    id: string;

@@ -6,6 +6,7 @@ import { TableModule } from 'primeng/table';
 import { UserActionId, UserRow, UsersOrder } from '../../../../../../../../interfaces/user';
 import { UserPasswordService } from '../../../../../../../data/services/user-password.service';
 import { UserDeletionService } from '../../../../../../../data/services/user-deletion.service';
+import { UserApprovalService } from '../../../../../../../data/services/user-approval.service';
 import { UsersListService } from '../../../../../../../data/services/users-list.service';
 import {
    USERS_ACTION_RULES,
@@ -151,6 +152,7 @@ interface RowAction {
 export class UsersTableComponent {
    private readonly _list: UsersListService = inject(UsersListService);
    private readonly _deletion: UserDeletionService = inject(UserDeletionService);
+   private readonly _approval: UserApprovalService = inject(UserApprovalService);
    private readonly _password: UserPasswordService = inject(UserPasswordService);
 
    public readonly I18N = USERS_I18N_KEYS;
@@ -168,6 +170,7 @@ export class UsersTableComponent {
       { id: 'password' },
       { id: 'edit' },
       { id: 'delete', danger: true },
+      { id: 'approve' },
    ];
 
    public $details: OutputEmitterRef<UserRow> = output({ alias: 'details' });
@@ -187,6 +190,7 @@ export class UsersTableComponent {
       return (
          USERS_ACTION_RULES[action.id](user) &&
          this._deletion.deleting !== user.id &&
+         this._approval.approving !== user.id &&
          this._password.regenerating !== user.id
       );
    }
@@ -198,6 +202,7 @@ export class UsersTableComponent {
       if (action.id === 'wallet') this.$wallet.emit(user);
       if (action.id === 'documents') this.$documents.emit(user);
       if (action.id === 'delete') this._deletion.delete({ id: user.id });
+      if (action.id === 'approve') this._approval.approve({ id: user.id });
    }
 
    public handlePage(event: PaginatorState): void {

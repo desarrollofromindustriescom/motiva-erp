@@ -18,6 +18,7 @@ const (
 	UsrI18nKeyDeleteProtected models.I18nKey = "USER_DELETE_PROTECTED"
 	UsrI18nKeyAlreadyInactive models.I18nKey = "USER_ALREADY_INACTIVE"
 
+	UsrI18nKeyNotRejected      models.I18nKey = "USER_NOT_REJECTED"
 	UsrI18nKeyNotEditable      models.I18nKey = "USER_NOT_EDITABLE"
 	UsrI18nKeyGuaranteeRemoval models.I18nKey = "USER_GUARANTEE_REMOVAL"
 
@@ -155,6 +156,20 @@ const (
 			id = $1 AND
 			status_id = (SELECT id FROM status WHERE slug = 'pending')
 	`
+	UsrQryRejectApplicant string = `--sql
+		UPDATE users
+		SET status_id = (SELECT id FROM status WHERE slug = 'rejected')
+		WHERE
+			id = $1 AND
+			status_id = (SELECT id FROM status WHERE slug = 'pending')
+	`
+	UsrQryApproveRejected string = `--sql
+		UPDATE users
+		SET status_id = (SELECT id FROM status WHERE slug = 'active')
+		WHERE
+			id = $1 AND
+			status_id = (SELECT id FROM status WHERE slug = 'rejected')
+	`
 	UsrQryCreate string = `--sql
 		INSERT INTO users (
 			fullname,
@@ -241,5 +256,6 @@ var (
 	UsrErrPasswordSelf      error = errors.New("A user can't regenerate its own password")
 	UsrErrPasswordProtected error = errors.New("Password of this profile can't be regenerated")
 	UsrErrGuaranteeRemoval  error = errors.New("Guarantee can't be removed once saved")
+	UsrErrNotRejected       error = errors.New("User isn't rejected")
 	UsrErrAlreadyRegistered error = errors.New("There is already a user with that name & CURP")
 )

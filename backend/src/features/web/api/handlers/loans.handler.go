@@ -76,6 +76,8 @@ func writeLoanResult[T any](response http.ResponseWriter, request *http.Request,
 			writeBadRequest(response, request, repository.LnI18nKeyTicketStatus)
 		case errors.Is(err, repository.LnErrNotCancellable):
 			writeBadRequest(response, request, repository.LnI18nKeyNotCancellable)
+		case errors.Is(err, repository.LnErrNotRequested):
+			writeBadRequest(response, request, repository.LnI18nKeyNotRequested)
 		case errors.Is(err, repository.LnErrNotPending):
 			writeBadRequest(response, request, repository.LnI18nKeyNotPending)
 		default:
@@ -795,4 +797,21 @@ func CreateLoanRequest(response http.ResponseWriter, request *http.Request) {
 	}
 
 	writeLoanResult(response, request, "handlers.CreateLoanRequest.Request", http.StatusCreated, &struct{}{}, err)
+}
+
+/**
+ * Rejects a loan asked for on the website together with its applicant
+ */
+func RejectLoan(response http.ResponseWriter, request *http.Request) {
+	id, err := uuid.Parse(request.PathValue("id"))
+
+	if err != nil {
+		http.Error(response, repository.HttpBadRequest, http.StatusBadRequest)
+		return
+	}
+
+	currentSession := request.Context().Value("session").(*models.Session)
+	err = loans.Reject(request.Context(), currentSession.User, id)
+
+	writeLoanResult(response, request, "handlers.RejectLoan.Reject", http.StatusOK, &struct{}{}, err)
 }

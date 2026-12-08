@@ -52,6 +52,8 @@ export const USERS_I18N_KEYS = {
    STATUS_ACTIVE: 'USERS_STATUS_ACTIVE',
    STATUS_INACTIVE: 'USERS_STATUS_INACTIVE',
    STATUS_PENDING: 'USERS_STATUS_PENDING',
+   STATUS_REJECTED: 'USERS_STATUS_REJECTED',
+   BUTTON_APPROVE: 'USERS_BUTTON_APPROVE',
    DETAIL_EMAIL: 'USERS_DETAIL_EMAIL',
    MODULE_TITLE: 'USERS_MODULE_TITLE',
    ACTIONS_TITLE: 'USERS_ACTIONS_TITLE',
@@ -96,6 +98,7 @@ export const USERS_STATUS_COLORS: Record<string, string> = {
    active: 'bg-green-500',
    inactive: 'bg-slate-500',
    pending: 'bg-main',
+   rejected: 'bg-red-500',
 };
 
 /**
@@ -114,6 +117,8 @@ export const USERS_ACTION_RULES: Record<
    // only investors & borrowers have data to edit
    edit: (user) => ['investor', 'borrower'].includes(user.profile),
    delete: (user) => user.status.slug === 'active',
+   // a request rejected by mistake
+   approve: (user) => user.status.slug === 'rejected',
 };
 
 export const USERS_ACTION_TOOLTIPS: Record<UserActionId, string> = {
@@ -123,4 +128,5 @@ export const USERS_ACTION_TOOLTIPS: Record<UserActionId, string> = {
    password: USERS_I18N_KEYS.TOOLTIP_PASSWORD,
    edit: USERS_I18N_KEYS.TOOLTIP_EDIT,
    delete: USERS_I18N_KEYS.TOOLTIP_DELETE,
+   approve: USERS_I18N_KEYS.BUTTON_APPROVE,
 };

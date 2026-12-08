@@ -628,3 +628,44 @@ func RegenerateUserPassword(response http.ResponseWriter, request *http.Request)
 	response.WriteHeader(http.StatusOK)
 	json.NewEncoder(response).Encode(preview)
 }
+
+/**
+ * Activates a rejected user
+ */
+func ApproveUser(response http.ResponseWriter, request *http.Request) {
+	id, err := uuid.Parse(request.PathValue("id"))
+
+	if err != nil {
+		http.Error(response, repository.HttpBadRequest, http.StatusBadRequest)
+		return
+	}
+
+	ctx := request.Context()
+	currentSession := ctx.Value("session").(*models.Session)
+
+	err = users.ApproveRejected(ctx, id, visibleProfiles(currentSession.User))
+
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.UsrErrNotFound):
+			http.Error(response, repository.HttpNotFound, http.StatusNotFound)
+		case errors.Is(err, repository.UsrErrNotRejected):
+			writeBadRequest(response, request, repository.UsrI18nKeyNotRejected)
+		default:
+			slog.Error("Error approving user",
+				"event", "handlers.ApproveUser.ApproveRejected",
+				"error", err,
+			)
+
+			http.Error(response, repository.HttpInternalServerError, http.StatusInternalServerError)
+		}
+
+		return
+	}
+
+	preview := &controller.EpPreview[struct{}]{Success: true}
+
+	response.Header().Set(repository.HeadContentType, repository.ValMimeJson)
+	response.WriteHeader(http.StatusOK)
+	json.NewEncoder(response).Encode(preview)
+}

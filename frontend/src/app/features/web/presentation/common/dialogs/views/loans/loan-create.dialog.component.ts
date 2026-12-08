@@ -390,6 +390,16 @@ import { LoaderComponent } from '../../../forms/loader/loader.component';
          </section>
 
          <div class="flex w-full flex-col-reverse items-center gap-2 pt-2 sm:flex-row sm:justify-end">
+            @if (applicant) {
+               <button
+                  class="w-full cursor-pointer rounded-lg border border-red-500 px-6 py-2 text-red-500 transition-all hover:bg-red-50 disabled:cursor-auto disabled:opacity-60 sm:mr-auto sm:w-auto"
+                  type="button"
+                  [disabled]="saving"
+                  (click)="handleReject()"
+               >
+                  {{ I18N.BUTTON_REJECT | translate }}
+               </button>
+            }
             <button
                class="w-full cursor-pointer rounded-lg bg-red-500 px-6 py-2 text-white transition-all disabled:cursor-auto disabled:opacity-60 sm:w-auto"
                type="button"
@@ -536,6 +546,10 @@ export class LoanCreateDialogComponent {
 
    public handleCancel(): void {
       this._dialogs.closeDialogs();
+   }
+
+   public handleReject(): void {
+      this._loan.reject();
    }
 
    public handleSave(): void {

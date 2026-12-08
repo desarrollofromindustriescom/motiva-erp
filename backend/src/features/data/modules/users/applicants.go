@@ -5,6 +5,8 @@ import (
 	"errors"
 	"strings"
 
+	"motiva-erp/backend/src/features/data/database"
+	"motiva-erp/backend/src/features/data/modules/kpis"
 	"motiva-erp/backend/src/features/data/repository"
 	"motiva-erp/backend/src/interfaces/controller"
 
@@ -108,4 +110,28 @@ func CreateApplicant(ctx context.Context, tx pgx.Tx, payload *controller.LoanReq
 	}
 
 	return uuid.Nil, repository.UsrErrUsernameAttempts
+}
+
+/**
+ * Activates a user that was rejected by mistake. Only the user changes: its rejected loan stays as it
+ * is, a new one can be registered. Only users in the allowed profiles.
+ */
+func ApproveRejected(ctx context.Context, id uuid.UUID, profiles []string) error {
+	if _, err := GetByID(ctx, id, profiles); err != nil {
+		return err
+	}
+
+	tag, err := database.GetPool().Exec(ctx, repository.UsrQryApproveRejected, id)
+
+	if err != nil {
+		return err
+	}
+
+	if tag.RowsAffected() == 0 {
+		return repository.UsrErrNotRejected
+	}
+
+	kpis.Touch()
+
+	return nil
 }

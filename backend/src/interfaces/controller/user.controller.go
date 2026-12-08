@@ -60,7 +60,7 @@ type UsersQueryPayload struct {
 	Size    int    `json:"size" validate:"required,gte=1,lte=100"`
 	Search  string `json:"search" validate:"omitempty,max=128"`
 	Profile string `json:"profile" validate:"omitempty,oneof=superadmin administrator manager investor borrower"`
-	Status  string `json:"status" validate:"omitempty,oneof=active inactive pending"`
+	Status  string `json:"status" validate:"omitempty,oneof=active inactive pending rejected"`
 	Order   string `json:"order" validate:"omitempty,oneof=asc desc"`
 }
 

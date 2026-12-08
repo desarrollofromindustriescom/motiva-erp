@@ -260,6 +260,11 @@ export class SidebarService {
                         label: USERS_I18N_KEYS.STATUS_PENDING,
                         allowed: { superadmin: true, administrator: true, manager: true },
                      },
+                     {
+                        id: 'rejected',
+                        label: USERS_I18N_KEYS.STATUS_REJECTED,
+                        allowed: { superadmin: true, administrator: true, manager: true },
+                     },
                   ],
                },
             ],

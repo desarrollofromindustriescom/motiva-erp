@@ -47,6 +47,8 @@
    "LOAN_NOT_CANCELLABLE": "Solo se puede cancelar un préstamo aprobado que no se ha entregado ni tiene pagos",
    "LOAN_REQUEST_EXISTS": "Comunícate con el administrador para solicitar un préstamo",
    "FIELD_EMAIL": "El correo no tiene un formato válido",
+   "LOAN_NOT_REQUESTED": "El préstamo no existe o ya no está solicitado",
+   "USER_NOT_REJECTED": "El usuario no está rechazado",
    "LOAN_NOT_PENDING": "El préstamo no existe o ya no está pendiente",
    "LOAN_NOT_ACTIVE": "El préstamo no está activo",
    "LOAN_PAYMENT_AMOUNT": "El monto del abono no es válido",

@@ -367,6 +367,38 @@ export class LoanCreationService {
       this.send({ approve: true });
    }
 
+   /**
+    * Rejects a requested loan together with who asked for it, no money moves
+    */
+   public async reject(): Promise<void> {
+      const id: string | null = this.$editId();
+
+      if (!id || !this.$applicant() || this.$saving()) return;
+
+      try {
+         await this._dialogs.confirmation({ message: DIALOG_I18N_KEYS.CONFIRM_REJECT_REQUEST });
+      } catch {
+         return;
+      }
+
+      this.$saving.set(true);
+      this._dialogs.loading = true;
+
+      try {
+         await firstValueFrom(
+            this._http.request(HTTP_METHODS.POST, `${environment.apiUrl}${API_ROUTES.GETLOAN}${id}/reject`),
+         );
+
+         this._dialogs.closeDialogs();
+         this._list.reload();
+      } catch {
+         // the error interceptor already notifies the user
+      } finally {
+         this.$saving.set(false);
+         this._dialogs.loading = false;
+      }
+   }
+
    private resetFunds(): void {
       this.$general.set({ ...NOT_CHOSEN });
       this.$investors.set({});

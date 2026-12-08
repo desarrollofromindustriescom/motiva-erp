@@ -73,6 +73,7 @@ const (
 	LnI18nKeyFundsInsufficent models.I18nKey = "LOAN_FUNDS_INSUFFICIENT"
 	LnI18nKeyNotPending       models.I18nKey = "LOAN_NOT_PENDING"
 	LnI18nKeyNotCancellable   models.I18nKey = "LOAN_NOT_CANCELLABLE"
+	LnI18nKeyNotRequested     models.I18nKey = "LOAN_NOT_REQUESTED"
 	LnI18nKeyRequestExists    models.I18nKey = "LOAN_REQUEST_EXISTS"
 	LnI18nKeyNotActive        models.I18nKey = "LOAN_NOT_ACTIVE"
 	LnI18nKeyPaymentAmount    models.I18nKey = "LOAN_PAYMENT_AMOUNT"
@@ -236,6 +237,14 @@ const (
 	LnQryCancel string = `--sql
 		UPDATE loans
 		SET status_id = (SELECT id FROM status WHERE slug = 'cancelled')
+		WHERE id = $1
+	`
+	LnQryReject string = `--sql
+		UPDATE loans
+		SET
+			status_id = (SELECT id FROM status WHERE slug = 'rejected'),
+			resolution_date = $2,
+			resolution_user_id = $3
 		WHERE id = $1
 	`
 	LnQryCancelPayments string = `--sql
@@ -1081,6 +1090,7 @@ var (
 	LnErrFundsInsufficent error = errors.New("Funds greater than what is available")
 	LnErrNotPending       error = errors.New("Loan doesn't exist or isn't pending")
 	LnErrNotCancellable   error = errors.New("Loan can't be cancelled")
+	LnErrNotRequested     error = errors.New("Loan doesn't exist or isn't requested")
 	LnErrTicketExists     error = errors.New("The payment of the loan was already registered")
 	LnErrTicketStatus     error = errors.New("The payment of a loan can only be registered once it was approved")
 	LnErrTicketNotFound   error = errors.New("Loan has no ticket")

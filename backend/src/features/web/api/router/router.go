@@ -58,6 +58,8 @@ func Router() *http.ServeMux {
 
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteUserPassword), middleware.Authorize(handlers.RegenerateUserPassword, usersProfiles...))
 
+	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteUserApprove), middleware.Authorize(handlers.ApproveUser, usersProfiles...))
+
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodGet, repository.RouteUserBalance), middleware.Authorize(handlers.GetInvestorBalance, usersProfiles...))
 
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteUserBalanceDeposit), middleware.Authorize(handlers.DepositInvestorBalance, usersProfiles...))
@@ -100,6 +102,7 @@ func Router() *http.ServeMux {
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodGet, repository.RouteLoanTicket), middleware.Authorize(handlers.GetLoanTicket, usersProfiles...))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPut, repository.RouteLoan), middleware.Authorize(handlers.UpdateLoan, usersProfiles...))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanCancel), middleware.Authorize(handlers.CancelLoan, usersProfiles...))
+	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanReject), middleware.Authorize(handlers.RejectLoan, usersProfiles...))
 	api.HandleFunc(fmt.Sprintf("%s %s", http.MethodPost, repository.RouteLoanApprove), middleware.Authorize(handlers.ApproveLoan, usersProfiles...))
 
 	// Panel of the borrower: only its own loans
