@@ -1,9 +1,6 @@
 ---
-import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
-
 interface Props {
-   testimonials: readonly { name: string; photo: ImageMetadata; message: string }[];
+   testimonials: readonly { name: string; message: string }[];
 }
 
 const { testimonials } = Astro.props;
@@ -18,20 +15,33 @@ const { testimonials } = Astro.props;
       class="relative flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto px-[7.5%] md:mx-auto md:max-w-2xl md:flex-col md:overflow-visible md:px-6 lg:max-w-6xl lg:flex-row lg:gap-6 [&::-webkit-scrollbar]:hidden"
       data-carousel-track
    >
-      {testimonials.map(({ name, photo, message }) => (
+      {testimonials.map(({ name, message }) => (
          <li class="w-full shrink-0 snap-center md:shrink lg:flex-1">
             <figure class="flex h-full flex-col justify-between gap-8 rounded-[1.75rem] bg-white p-8">
-               <blockquote class="text-second text-xl leading-snug font-medium tracking-tight">{message}</blockquote>
+               <div
+                  class="text-main flex gap-1"
+                  role="img"
+                  aria-label="5 de 5 estrellas"
+               >
+                  {Array.from({ length: 5 }, () => (
+                     <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                        class="size-6"
+                     >
+                        <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+                     </svg>
+                  ))}
+               </div>
+               <blockquote class="text-second text-xl leading-snug font-medium tracking-tight">“{message}”</blockquote>
                <figcaption class="flex items-center gap-4">
-                  <Image
-                     src={photo}
-                     alt=""
-                     width={56}
-                     height={56}
-                     densities={[1, 2, 3]}
-                     fit="cover"
-                     class="size-14 rounded-full object-cover"
-                  />
+                  <span
+                     aria-hidden="true"
+                     class="bg-second flex size-14 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white"
+                  >
+                     {name.charAt(0)}
+                  </span>
                   <span class="text-second font-bold">{name}</span>
                </figcaption>
             </figure>
@@ -43,7 +53,7 @@ const { testimonials } = Astro.props;
       {testimonials.map((_, index) => (
          <button
             type="button"
-            aria-label={`Ir a la opinión ${index + 1}`}
+            aria-label={`Ir al testimonio ${index + 1}`}
             aria-current={index === 0 ? 'true' : 'false'}
             class="bg-second/25 aria-current:bg-main size-2.5 cursor-pointer rounded-full transition-colors"
             data-carousel-dot

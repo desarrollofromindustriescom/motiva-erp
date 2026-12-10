@@ -1,3 +1,78 @@
-<footer class="bg-main flex h-14 w-full items-center justify-center gap-1 text-sm text-white sm:text-base">
-   Desarrollado por <b>FromIndustries</b>
+---
+const linkClass =
+   'hover:text-second focus-visible:text-second flex size-10 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-current';
+---
+
+<footer class="bg-main flex h-14 w-full items-center justify-between gap-4 px-4 text-sm text-white sm:text-base lg:px-10">
+   <p>
+      Desarrollado por <b>FromIndustries</b>
+   </p>
+   <nav
+      aria-label="FromIndustries"
+      class="flex items-center gap-1"
+   >
+      <a
+         href="https://www.instagram.com/fromindustries?knvt=MWRkNHZ6MWI5OWN0Yg=="
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="Instagram de FromIndustries"
+         class={linkClass}
+      >
+         <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="size-[1.8rem]"
+         >
+            <rect
+               x="3"
+               y="3"
+               width="18"
+               height="18"
+               rx="5"
+            ></rect>
+            <circle
+               cx="12"
+               cy="12"
+               r="4"
+            ></circle>
+            <circle
+               cx="17.5"
+               cy="6.5"
+               r="0.5"
+               fill="currentColor"
+            ></circle>
+         </svg>
+      </a>
+      <a
+         href="https://www.fromindustries.com/"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="Sitio web de FromIndustries"
+         class={linkClass}
+      >
+         <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="size-[1.8rem]"
+         >
+            <circle
+               cx="12"
+               cy="12"
+               r="9"
+            ></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path>
+         </svg>
+      </a>
+   </nav>
 </footer>

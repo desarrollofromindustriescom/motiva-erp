@@ -10,24 +10,38 @@ import ScrollTopButton from '@components/ScrollTopButton.astro';
 import Section from '@components/Section.astro';
 import Testimonials from '@components/Testimonials.astro';
 import Layout from '@layouts/Layout.astro';
+import metas from '@pictures/carousel-metas.jpg';
+import modalidades from '@pictures/carousel-modalidades.jpg';
+import pagos from '@pictures/carousel-pagos.jpg';
 import picture from '@pictures/c1fade62-4e77-4bd7-bbfe-711b37566f4d.jpg';
 
-const sections = [
-   { id: 'opiniones', label: 'Opiniones' },
+const sections: readonly { id: string; label: string; title?: string }[] = [
+   { id: 'testimonios', label: 'Testimonios', title: 'Historias que nos motivan' },
    { id: 'cotizador', label: 'Cotizador' },
    { id: 'contacto', label: 'Contacto' },
+];
+
+const slides = [
+   { image: metas, alt: 'Motivamos tus metas, impulsamos tu futuro: opciones de crédito para tus proyectos' },
+   { image: modalidades, alt: 'Modalidades de crédito: semanal, quincenal y mensual' },
+   { image: pagos, alt: 'Que un atraso no frene tu crecimiento: paga a tiempo y protege tus beneficios' },
 ] as const;
 
-// the same picture on every slide until there are more
-const alt = 'Calculadora y billetes sobre reportes financieros';
-const slides = Array.from({ length: 3 }, () => ({ image: picture, alt }));
-
-// placeholders: replace them with real opinions before publishing
-const testimonials = Array.from({ length: 3 }, () => ({
-   name: 'Nombre del cliente',
-   photo: picture,
-   message: 'Aquí irá la opinión de un cliente sobre su experiencia con Motiva Crédito.',
-}));
+const testimonials = [
+   {
+      name: 'Carlos Hernández',
+      message: 'Los pagos semanales me ayudaron a organizar mejor mis gastos y cumplir con mi compromiso.',
+   },
+   {
+      name: 'Mariana López',
+      message:
+         'Solicité mi crédito para surtir mi negocio. Fue una gran ayuda para seguir trabajando y hacer crecer mis ventas.',
+   },
+   {
+      name: 'Jorge Ramírez',
+      message: 'Lo que más me gustó fue conocer desde el inicio mis fechas de pago y las condiciones de mi préstamo.',
+   },
+] as const;
 
 const shareImage = await getImage({ src: picture, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 ---
@@ -40,13 +54,13 @@ const shareImage = await getImage({ src: picture, width: 1200, height: 630, fit:
    <Header sections={sections} />
    <main>
       <Carousel slides={slides} />
-      {sections.map(({ id, label }, index) => (
+      {sections.map(({ id, label, title }, index) => (
          <Section
             id={id}
-            title={label}
+            title={title ?? label}
             shaded={index % 2 === 0}
          >
-            {id === 'opiniones' && <Testimonials testimonials={testimonials} />}
+            {id === 'testimonios' && <Testimonials testimonials={testimonials} />}
             {id === 'contacto' && <Contact />}
             {id === 'cotizador' && <Quoter />}
          </Section>
